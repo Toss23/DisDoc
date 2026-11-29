@@ -200,81 +200,6 @@
         • <strong>Лук:</strong> Ловкость<br>
         Дополнительно <strong>Ловкость</strong> даёт <strong>+0.02</strong> к скорости атаки за единицу (независимо от оружия).
       </div>
-
-      <div class="calc-box">
-        <div class="control-group" style="margin-bottom: 16px;">
-          <label>Оружие</label>
-          <select id="dmgWeaponSelect" style="width: 100%; padding: 8px; background: #0d0d1a; border: 1px solid var(--border); border-radius: 6px; color: #fff; font-family: inherit; font-size: 0.95rem; outline: none;">
-            <option value="spear">Копье (Сила + Ловкость)</option>
-            <option value="sword">Меч (Сила)</option>
-            <option value="staff">Посох (Интеллект)</option>
-            <option value="bow">Лук (Ловкость)</option>
-          </select>
-        </div>
-
-        <div class="calc-controls" style="grid-template-columns: 1fr 1fr 1fr;">
-          <div class="control-group">
-            <label>Сила</label>
-            <input type="number" id="dmgStrInput" min="0" value="0" style="width: 100%;">
-          </div>
-          <div class="control-group">
-            <label>Ловкость</label>
-            <input type="number" id="dmgAgiInput" min="0" value="0" style="width: 100%;">
-          </div>
-          <div class="control-group">
-            <label>Интеллект</label>
-            <input type="number" id="dmgIntInput" min="0" value="0" style="width: 100%;">
-          </div>
-        </div>
-
-        <div class="calc-controls">
-          <div class="control-group">
-            <label>Базовый урон оружия</label>
-            <input type="number" id="dmgBaseInput" min="0" value="10" style="width: 100%;">
-          </div>
-          <div class="control-group">
-            <label>Базовая скорость атаки (без ловкости)</label>
-            <div class="input-row">
-              <input type="range" id="dmgSpeedSlider" min="0.1" max="5" value="1" step="0.1">
-              <input type="number" id="dmgSpeedInput" min="0.1" max="5" value="1" step="0.1">
-            </div>
-          </div>
-        </div>
-
-        <div class="calc-controls">
-          <div class="control-group">
-            <label>Крит шанс (%)</label>
-            <div class="input-row">
-              <input type="range" id="dmgCritChanceSlider" min="0" max="100" value="5" step="1">
-              <input type="number" id="dmgCritChanceInput" min="0" max="100" value="5">
-            </div>
-          </div>
-          <div class="control-group">
-            <label>Крит урон (%)</label>
-            <div class="input-row">
-              <input type="range" id="dmgCritDmgSlider" min="100" max="500" value="150" step="5">
-              <input type="number" id="dmgCritDmgInput" min="100" max="500" value="150">
-            </div>
-          </div>
-        </div>
-
-        <div class="calc-controls" style="grid-template-columns: 1fr;">
-          <div class="control-group">
-            <label>Множитель дерева (×)</label>
-            <div class="input-row">
-              <input type="range" id="dmgTreeSlider" min="0.1" max="5" value="1" step="0.05">
-              <input type="number" id="dmgTreeInput" min="0.1" max="5" value="1" step="0.05">
-            </div>
-          </div>
-        </div>
-
-        <div class="result-stats">
-          <div class="res-item"><span class="label">Бонус статов к урону</span><span class="value" id="dmgStatBonusRes">0</span></div>
-          <div class="res-item"><span class="label">Скорость атаки</span><span class="value" id="dmgSpeedRes">1.00</span></div>
-          <div class="res-item"><span class="label">Средний урон за удар</span><span class="value" id="dmgHitRes">10.0</span></div>
-          <div class="res-item"><span class="label">DPS</span><span class="value" id="dmgDpsRes">10.0</span></div>
-        </div>
-      </div>
     </section>
 
     <section id="xp">
@@ -282,22 +207,30 @@
       <p>Опыт, необходимый для перехода с уровня <strong>n</strong> на уровень <strong>n+1</strong>, рассчитывается по формуле с настраиваемым коэффициентом.</p>
 
       <div class="formula-display">
-        XP(n) = C × n<sup>1.5</sup>
+        XP(n) = StartXP × n<sup>Exponent</sup>
       </div>
 
       <div class="callout">
         <div class="callout-title">★ Параметры формулы</div>
-        <strong>C</strong> — настраиваемый коэффициент (по умолчанию 100). Чем выше C, тем больше опыта требуется на каждом уровне.<br>
+        <strong>StartXP</strong> — опыт, необходимый для перехода с 1-го уровня на 2-й (по умолчанию 100).<br>
+        <strong>Exponent</strong> — показатель степени, определяющий крутизну роста опыта (по умолчанию 1.5). Чем выше — тем быстрее растёт требуемый опыт.<br>
         <strong>n</strong> — текущий уровень персонажа (от 1 до 70).
       </div>
 
       <div class="calc-box">
-        <div class="calc-controls" style="grid-template-columns: 1fr 2fr;">
+        <div class="calc-controls" style="grid-template-columns: 1fr 1fr;">
           <div class="control-group">
-            <label>Коэффициент C</label>
+            <label>Стартовый опыт (StartXP)</label>
             <div class="input-row">
-              <input type="range" id="xpCoefSlider" min="10" max="1000" value="100" step="10">
-              <input type="number" id="xpCoefInput" min="10" max="1000" value="100">
+              <input type="range" id="xpStartSlider" min="10" max="1000" value="100" step="10">
+              <input type="number" id="xpStartInput" min="10" max="1000" value="100">
+            </div>
+          </div>
+          <div class="control-group">
+            <label>Показатель степени (Exponent)</label>
+            <div class="input-row">
+              <input type="range" id="xpExpSlider" min="1" max="3" value="1.5" step="0.05">
+              <input type="number" id="xpExpInput" min="1" max="3" value="1.5" step="0.05">
             </div>
           </div>
         </div>
@@ -670,72 +603,11 @@
   
   updateLuck();
 
-  // ===== Калькулятор урона (DPS) =====
-  const dmgWeaponSelect = document.getElementById('dmgWeaponSelect');
-  const dmgStrInput = document.getElementById('dmgStrInput');
-  const dmgAgiInput = document.getElementById('dmgAgiInput');
-  const dmgIntInput = document.getElementById('dmgIntInput');
-  const dmgBaseInput = document.getElementById('dmgBaseInput');
-  const dmgSpeedSlider = document.getElementById('dmgSpeedSlider');
-  const dmgSpeedInput = document.getElementById('dmgSpeedInput');
-  const dmgCritChanceSlider = document.getElementById('dmgCritChanceSlider');
-  const dmgCritChanceInput = document.getElementById('dmgCritChanceInput');
-  const dmgCritDmgSlider = document.getElementById('dmgCritDmgSlider');
-  const dmgCritDmgInput = document.getElementById('dmgCritDmgInput');
-  const dmgTreeSlider = document.getElementById('dmgTreeSlider');
-  const dmgTreeInput = document.getElementById('dmgTreeInput');
-  const dmgStatBonusRes = document.getElementById('dmgStatBonusRes');
-  const dmgSpeedRes = document.getElementById('dmgSpeedRes');
-  const dmgHitRes = document.getElementById('dmgHitRes');
-  const dmgDpsRes = document.getElementById('dmgDpsRes');
-
-  function updateDamage() {
-    const weapon = dmgWeaponSelect.value;
-    const str = parseFloat(dmgStrInput.value) || 0;
-    const agi = parseFloat(dmgAgiInput.value) || 0;
-    const int = parseFloat(dmgIntInput.value) || 0;
-    const baseDmg = parseFloat(dmgBaseInput.value) || 0;
-    const baseSpeed = parseFloat(dmgSpeedInput.value) || 0.1;
-    const critChance = (parseFloat(dmgCritChanceInput.value) || 0) / 100;
-    const critDmg = (parseFloat(dmgCritDmgInput.value) || 100) / 100;
-    const tree = parseFloat(dmgTreeInput.value) || 1;
-
-    let statBonus = 0;
-    if (weapon === 'spear') statBonus = str + agi;
-    else if (weapon === 'sword') statBonus = str;
-    else if (weapon === 'staff') statBonus = int;
-    else if (weapon === 'bow') statBonus = agi;
-
-    const totalSpeed = baseSpeed + agi * 0.02;
-    const critMult = 1 + critChance * (critDmg - 1);
-    const avgHit = (baseDmg + statBonus) * critMult;
-    const dps = avgHit * totalSpeed * tree;
-
-    dmgStatBonusRes.textContent = statBonus;
-    dmgSpeedRes.textContent = totalSpeed.toFixed(2);
-    dmgHitRes.textContent = avgHit.toFixed(1);
-    dmgDpsRes.textContent = dps.toFixed(1);
-  }
-
-  [dmgWeaponSelect, dmgStrInput, dmgAgiInput, dmgIntInput, dmgBaseInput].forEach(el => {
-    const key = 'tyh_' + el.id;
-    const saved = localStorage.getItem(key);
-    if (saved !== null) el.value = saved;
-    el.addEventListener('input', () => {
-      localStorage.setItem(key, el.value);
-      updateDamage();
-    });
-  });
-
-  syncInputs(dmgSpeedSlider, dmgSpeedInput, updateDamage);
-  syncInputs(dmgCritChanceSlider, dmgCritChanceInput, updateDamage);
-  syncInputs(dmgCritDmgSlider, dmgCritDmgInput, updateDamage);
-  syncInputs(dmgTreeSlider, dmgTreeInput, updateDamage);
-  updateDamage();
-
   // ===== Кривая опыта =====
-  const xpCoefSlider = document.getElementById('xpCoefSlider');
-  const xpCoefInput = document.getElementById('xpCoefInput');
+  const xpStartSlider = document.getElementById('xpStartSlider');
+  const xpStartInput = document.getElementById('xpStartInput');
+  const xpExpSlider = document.getElementById('xpExpSlider');
+  const xpExpInput = document.getElementById('xpExpInput');
   const xpChartCanvas = document.getElementById('xpChart').getContext('2d');
 
   const xpChart = new Chart(xpChartCanvas, {
@@ -775,12 +647,13 @@
   }
 
   function updateXp() {
-    const C = parseFloat(xpCoefInput.value) || 100;
+    const startXP = parseFloat(xpStartInput.value) || 100;
+    const exp = parseFloat(xpExpInput.value) || 1.5;
     const labels = [];
     const data = [];
     for (let n = 1; n <= 70; n++) {
       labels.push(n);
-      data.push(C * Math.pow(n, 1.5));
+      data.push(startXP * Math.pow(n, exp));
     }
     xpChart.data.labels = labels;
     xpChart.data.datasets[0].data = data;
@@ -788,13 +661,14 @@
 
     for (let n = 1; n <= 5; n++) {
       const el = document.getElementById('xpL' + n);
-      if (el) el.textContent = formatNum(C * Math.pow(n, 1.5));
+      if (el) el.textContent = formatNum(startXP * Math.pow(n, exp));
     }
     const el70 = document.getElementById('xpL70');
-    if (el70) el70.textContent = formatNum(C * Math.pow(70, 1.5));
+    if (el70) el70.textContent = formatNum(startXP * Math.pow(70, exp));
   }
 
-  syncInputs(xpCoefSlider, xpCoefInput, updateXp);
+  syncInputs(xpStartSlider, xpStartInput, updateXp);
+  syncInputs(xpExpSlider, xpExpInput, updateXp);
   updateXp();
 </script>
 
