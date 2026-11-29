@@ -32,13 +32,15 @@
     <a href="#tree">5. Дерево пассивок</a>
     <a href="#archetypes">6. Архетипы</a>
     <a href="#stats">7. Характеристики</a>
-    <a href="#loot">8. Экипировка и крафт</a>
-    <a href="#economy">9. Экономика</a>
-    <a href="#monetization">10. Монетизация</a>
-    <a href="#retention">11. Удержание</a>
-    <a href="#armor">12. Защита (Броня)</a>
-    <a href="#luck">13. Удача и Лут</a>
-    <a href="#todo">14. Открытые вопросы</a>
+    <a href="#damage">8. Формула урона</a>
+    <a href="#xp">9. Кривая опыта</a>
+    <a href="#loot">10. Экипировка и крафт</a>
+    <a href="#economy">11. Экономика</a>
+    <a href="#monetization">12. Монетизация</a>
+    <a href="#retention">13. Удержание</a>
+    <a href="#armor">14. Защита (Броня)</a>
+    <a href="#luck">15. Удача и Лут</a>
+    <a href="#todo">16. Открытые вопросы</a>
   </nav>
 
   <main>
@@ -173,16 +175,149 @@
       <ul>
         <li><strong>HP</strong> — здоровье персонажа.</li>
         <li><strong>Урон</strong> — базовый урон атаки (без учета оружия).</li>
-        <li><strong>Крит шанс</strong> — вероятность критического удара.</li>
-        <li><strong>Крит урон</strong> — множитель критического удара.</li>
-        <li><strong>Защита</strong> — снижение входящего урона (см. раздел 12).</li>
+        <li><strong>Крит шанс</strong> — вероятность критического удара. Стартовое значение: <strong>5%</strong>.</li>
+        <li><strong>Крит урон</strong> — множитель критического удара. Стартовое значение: <strong>150%</strong> (1.5×).</li>
+        <li><strong>Защита</strong> — снижение входящего урона (см. раздел 14).</li>
         <li><strong>Уклонение</strong> — шанс избежать атаки.</li>
-        <li><strong>Удача</strong> — влияет на качество лута (см. раздел 13).</li>
+        <li><strong>Удача</strong> — влияет на качество лута (см. раздел 15).</li>
       </ul>
     </section>
 
+    <section id="damage">
+      <h2>8. Формула урона (DPS)</h2>
+      <p>Итоговый урон персонажа рассчитывается по формуле, учитывающей базовый урон оружия, бонус от характеристик, критический урон, скорость атаки и множитель из дерева пассивок.</p>
+
+      <div class="formula-display" style="font-size:0.9rem; line-height:1.7;">
+        DPS = (Базовый урон + Бонус статов) × (1 + Крит шанс × (Крит урон − 1)) × Скорость атаки × Множитель дерева
+      </div>
+
+      <div class="callout">
+        <div class="callout-title">★ Как считается бонус статов</div>
+        Каждая единица характеристики даёт <strong>+1</strong> к урону оружия. Сумма зависит от экипированного оружия:<br>
+        • <strong>Копье:</strong> Сила + Ловкость<br>
+        • <strong>Меч:</strong> Сила<br>
+        • <strong>Посох:</strong> Интеллект<br>
+        • <strong>Лук:</strong> Ловкость<br>
+        Дополнительно <strong>Ловкость</strong> даёт <strong>+0.02</strong> к скорости атаки за единицу (независимо от оружия).
+      </div>
+
+      <div class="calc-box">
+        <div class="control-group" style="margin-bottom: 16px;">
+          <label>Оружие</label>
+          <select id="dmgWeaponSelect" style="width: 100%; padding: 8px; background: #0d0d1a; border: 1px solid var(--border); border-radius: 6px; color: #fff; font-family: inherit; font-size: 0.95rem; outline: none;">
+            <option value="spear">Копье (Сила + Ловкость)</option>
+            <option value="sword">Меч (Сила)</option>
+            <option value="staff">Посох (Интеллект)</option>
+            <option value="bow">Лук (Ловкость)</option>
+          </select>
+        </div>
+
+        <div class="calc-controls" style="grid-template-columns: 1fr 1fr 1fr;">
+          <div class="control-group">
+            <label>Сила</label>
+            <input type="number" id="dmgStrInput" min="0" value="0" style="width: 100%;">
+          </div>
+          <div class="control-group">
+            <label>Ловкость</label>
+            <input type="number" id="dmgAgiInput" min="0" value="0" style="width: 100%;">
+          </div>
+          <div class="control-group">
+            <label>Интеллект</label>
+            <input type="number" id="dmgIntInput" min="0" value="0" style="width: 100%;">
+          </div>
+        </div>
+
+        <div class="calc-controls">
+          <div class="control-group">
+            <label>Базовый урон оружия</label>
+            <input type="number" id="dmgBaseInput" min="0" value="10" style="width: 100%;">
+          </div>
+          <div class="control-group">
+            <label>Базовая скорость атаки (без ловкости)</label>
+            <div class="input-row">
+              <input type="range" id="dmgSpeedSlider" min="0.1" max="5" value="1" step="0.1">
+              <input type="number" id="dmgSpeedInput" min="0.1" max="5" value="1" step="0.1">
+            </div>
+          </div>
+        </div>
+
+        <div class="calc-controls">
+          <div class="control-group">
+            <label>Крит шанс (%)</label>
+            <div class="input-row">
+              <input type="range" id="dmgCritChanceSlider" min="0" max="100" value="5" step="1">
+              <input type="number" id="dmgCritChanceInput" min="0" max="100" value="5">
+            </div>
+          </div>
+          <div class="control-group">
+            <label>Крит урон (%)</label>
+            <div class="input-row">
+              <input type="range" id="dmgCritDmgSlider" min="100" max="500" value="150" step="5">
+              <input type="number" id="dmgCritDmgInput" min="100" max="500" value="150">
+            </div>
+          </div>
+        </div>
+
+        <div class="calc-controls" style="grid-template-columns: 1fr;">
+          <div class="control-group">
+            <label>Множитель дерева (×)</label>
+            <div class="input-row">
+              <input type="range" id="dmgTreeSlider" min="0.1" max="5" value="1" step="0.05">
+              <input type="number" id="dmgTreeInput" min="0.1" max="5" value="1" step="0.05">
+            </div>
+          </div>
+        </div>
+
+        <div class="result-stats">
+          <div class="res-item"><span class="label">Бонус статов к урону</span><span class="value" id="dmgStatBonusRes">0</span></div>
+          <div class="res-item"><span class="label">Скорость атаки</span><span class="value" id="dmgSpeedRes">1.00</span></div>
+          <div class="res-item"><span class="label">Средний урон за удар</span><span class="value" id="dmgHitRes">10.0</span></div>
+          <div class="res-item"><span class="label">DPS</span><span class="value" id="dmgDpsRes">10.0</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="xp">
+      <h2>9. Кривая опыта</h2>
+      <p>Опыт, необходимый для перехода с уровня <strong>n</strong> на уровень <strong>n+1</strong>, рассчитывается по формуле с настраиваемым коэффициентом.</p>
+
+      <div class="formula-display">
+        XP(n) = C × n<sup>1.5</sup>
+      </div>
+
+      <div class="callout">
+        <div class="callout-title">★ Параметры формулы</div>
+        <strong>C</strong> — настраиваемый коэффициент (по умолчанию 100). Чем выше C, тем больше опыта требуется на каждом уровне.<br>
+        <strong>n</strong> — текущий уровень персонажа (от 1 до 70).
+      </div>
+
+      <div class="calc-box">
+        <div class="calc-controls" style="grid-template-columns: 1fr 2fr;">
+          <div class="control-group">
+            <label>Коэффициент C</label>
+            <div class="input-row">
+              <input type="range" id="xpCoefSlider" min="10" max="1000" value="100" step="10">
+              <input type="number" id="xpCoefInput" min="10" max="1000" value="100">
+            </div>
+          </div>
+        </div>
+        <div class="chart-container"><canvas id="xpChart"></canvas></div>
+        <h3 style="margin-top: 24px;">Опыт по уровням</h3>
+        <table>
+          <tr><th>Уровень</th><th>Опыт для перехода на следующий</th></tr>
+          <tr><td>1 → 2</td><td id="xpL1">100</td></tr>
+          <tr><td>2 → 3</td><td id="xpL2">283</td></tr>
+          <tr><td>3 → 4</td><td id="xpL3">520</td></tr>
+          <tr><td>4 → 5</td><td id="xpL4">800</td></tr>
+          <tr><td>5 → 6</td><td id="xpL5">1 118</td></tr>
+          <tr><td>70 → 71</td><td id="xpL70">58 566</td></tr>
+        </table>
+        <p style="color: var(--text-dim); font-size: 0.85rem;">*Максимальный уровень на старте — 70. Значение для 70-го уровня приведено для справки (при условии продолжения прогрессии).</p>
+      </div>
+    </section>
+
     <section id="loot">
-      <h2>8. Экипировка и крафт</h2>
+      <h2>10. Экипировка и крафт</h2>
       <h3>Слоты экипировки (на старте)</h3>
       <p>Оружие · Нагрудник · Шлем · Перчатки <em style="color: var(--text-dim);">(позже — больше слотов)</em></p>
       <h3>Редкость предметов</h3>
@@ -208,7 +343,7 @@
     </section>
 
     <section id="economy">
-      <h2>9. Экономика</h2>
+      <h2>11. Экономика</h2>
       <table>
         <tr><th>Валюта</th><th>Как получить</th><th>Куда тратить</th></tr>
         <tr><td><strong>Золото</strong></td><td>С манекенов, продажа предметов</td><td>Крафт, улучшение, сброс дерева</td></tr>
@@ -219,7 +354,7 @@
     </section>
 
     <section id="monetization">
-      <h2>10. Монетизация</h2>
+      <h2>12. Монетизация</h2>
       <div class="cards">
         <div class="card"><h4>Модель</h4><p>Free-to-Play</p></div>
         <div class="card"><h4>Реклама</h4><p>Просмотр за донат-валюту, воскрешение героя, бонусы к дропу.</p></div>
@@ -229,7 +364,7 @@
     </section>
 
     <section id="retention">
-      <h2>11. Удержание (Retention)</h2>
+      <h2>13. Удержание (Retention)</h2>
       <ul>
         <li>Ежедневные награды (daily login).</li>
         <li>Ивенты с лимитированными скинами.</li>
@@ -239,7 +374,7 @@
     </section>
 
     <section id="armor">
-      <h2>12. Защитные механики (Броня)</h2>
+      <h2>14. Защитные механики (Броня)</h2>
       <p>Броня снижает входящий урон по формуле с убывающей полезностью. Чем больше брони, тем меньше прирост снижения урона.</p>
       <div class="formula-display">
         Снижение = <span style="display:inline-block; text-align:center; vertical-align:middle;"><span style="border-bottom:1px solid var(--accent); padding:0 4px;">A</span><br><span style="padding:0 4px;">A + D</span></span>
@@ -270,7 +405,7 @@
     </section>
 
     <section id="luck">
-      <h2>13. Удача и Лут</h2>
+      <h2>15. Удача и Лут</h2>
       <p>Удача изменяет шансы выпадения предметов. Механика использует возведение весов в степень <code>alpha</code>. Чем ниже <code>alpha</code>, тем чаще падают редкие предметы.</p>
       <div class="formula-display">
         alpha = <span style="display:inline-block; text-align:center; vertical-align:middle;"><span style="border-bottom:1px solid var(--accent); padding:0 4px;">K</span><br><span style="padding:0 4px;">K + cappedLuck</span></span>
@@ -326,7 +461,7 @@
     </section>
 
     <section id="todo">
-      <h2>14. Открытые вопросы</h2>
+      <h2>16. Открытые вопросы</h2>
       <p style="color: var(--text-dim); margin-bottom: 20px;">Кликай на пункты, чтобы отмечать выполненные. Прогресс сохраняется в браузере.</p>
       <div class="checklist">
         <div class="check-counter"><span>Прогресс проработки</span><span class="counter-value" id="counter">0 / 10</span></div>
@@ -534,6 +669,133 @@
   });
   
   updateLuck();
+
+  // ===== Калькулятор урона (DPS) =====
+  const dmgWeaponSelect = document.getElementById('dmgWeaponSelect');
+  const dmgStrInput = document.getElementById('dmgStrInput');
+  const dmgAgiInput = document.getElementById('dmgAgiInput');
+  const dmgIntInput = document.getElementById('dmgIntInput');
+  const dmgBaseInput = document.getElementById('dmgBaseInput');
+  const dmgSpeedSlider = document.getElementById('dmgSpeedSlider');
+  const dmgSpeedInput = document.getElementById('dmgSpeedInput');
+  const dmgCritChanceSlider = document.getElementById('dmgCritChanceSlider');
+  const dmgCritChanceInput = document.getElementById('dmgCritChanceInput');
+  const dmgCritDmgSlider = document.getElementById('dmgCritDmgSlider');
+  const dmgCritDmgInput = document.getElementById('dmgCritDmgInput');
+  const dmgTreeSlider = document.getElementById('dmgTreeSlider');
+  const dmgTreeInput = document.getElementById('dmgTreeInput');
+  const dmgStatBonusRes = document.getElementById('dmgStatBonusRes');
+  const dmgSpeedRes = document.getElementById('dmgSpeedRes');
+  const dmgHitRes = document.getElementById('dmgHitRes');
+  const dmgDpsRes = document.getElementById('dmgDpsRes');
+
+  function updateDamage() {
+    const weapon = dmgWeaponSelect.value;
+    const str = parseFloat(dmgStrInput.value) || 0;
+    const agi = parseFloat(dmgAgiInput.value) || 0;
+    const int = parseFloat(dmgIntInput.value) || 0;
+    const baseDmg = parseFloat(dmgBaseInput.value) || 0;
+    const baseSpeed = parseFloat(dmgSpeedInput.value) || 0.1;
+    const critChance = (parseFloat(dmgCritChanceInput.value) || 0) / 100;
+    const critDmg = (parseFloat(dmgCritDmgInput.value) || 100) / 100;
+    const tree = parseFloat(dmgTreeInput.value) || 1;
+
+    let statBonus = 0;
+    if (weapon === 'spear') statBonus = str + agi;
+    else if (weapon === 'sword') statBonus = str;
+    else if (weapon === 'staff') statBonus = int;
+    else if (weapon === 'bow') statBonus = agi;
+
+    const totalSpeed = baseSpeed + agi * 0.02;
+    const critMult = 1 + critChance * (critDmg - 1);
+    const avgHit = (baseDmg + statBonus) * critMult;
+    const dps = avgHit * totalSpeed * tree;
+
+    dmgStatBonusRes.textContent = statBonus;
+    dmgSpeedRes.textContent = totalSpeed.toFixed(2);
+    dmgHitRes.textContent = avgHit.toFixed(1);
+    dmgDpsRes.textContent = dps.toFixed(1);
+  }
+
+  [dmgWeaponSelect, dmgStrInput, dmgAgiInput, dmgIntInput, dmgBaseInput].forEach(el => {
+    const key = 'tyh_' + el.id;
+    const saved = localStorage.getItem(key);
+    if (saved !== null) el.value = saved;
+    el.addEventListener('input', () => {
+      localStorage.setItem(key, el.value);
+      updateDamage();
+    });
+  });
+
+  syncInputs(dmgSpeedSlider, dmgSpeedInput, updateDamage);
+  syncInputs(dmgCritChanceSlider, dmgCritChanceInput, updateDamage);
+  syncInputs(dmgCritDmgSlider, dmgCritDmgInput, updateDamage);
+  syncInputs(dmgTreeSlider, dmgTreeInput, updateDamage);
+  updateDamage();
+
+  // ===== Кривая опыта =====
+  const xpCoefSlider = document.getElementById('xpCoefSlider');
+  const xpCoefInput = document.getElementById('xpCoefInput');
+  const xpChartCanvas = document.getElementById('xpChart').getContext('2d');
+
+  const xpChart = new Chart(xpChartCanvas, {
+    type: 'line',
+    data: {
+      labels: [],
+      datasets: [{
+        label: 'Опыт для перехода на следующий уровень',
+        data: [],
+        borderColor: '#a855f7',
+        backgroundColor: 'rgba(168, 85, 247, 0.1)',
+        borderWidth: 2,
+        fill: true,
+        pointRadius: 0,
+        tension: 0.4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { title: { display: true, text: 'Уровень' } },
+        y: {
+          title: { display: true, text: 'Опыт' },
+          beginAtZero: true,
+          ticks: {
+            callback: function(value) { return value.toLocaleString('ru-RU'); }
+          }
+        }
+      }
+    }
+  });
+
+  function formatNum(n) {
+    return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  }
+
+  function updateXp() {
+    const C = parseFloat(xpCoefInput.value) || 100;
+    const labels = [];
+    const data = [];
+    for (let n = 1; n <= 70; n++) {
+      labels.push(n);
+      data.push(C * Math.pow(n, 1.5));
+    }
+    xpChart.data.labels = labels;
+    xpChart.data.datasets[0].data = data;
+    xpChart.update();
+
+    for (let n = 1; n <= 5; n++) {
+      const el = document.getElementById('xpL' + n);
+      if (el) el.textContent = formatNum(C * Math.pow(n, 1.5));
+    }
+    const el70 = document.getElementById('xpL70');
+    if (el70) el70.textContent = formatNum(C * Math.pow(70, 1.5));
+  }
+
+  syncInputs(xpCoefSlider, xpCoefInput, updateXp);
+  updateXp();
 </script>
 
 </body>
