@@ -187,11 +187,11 @@
       <p>Оружие · Нагрудник · Шлем · Перчатки <em style="color: var(--text-dim);">(позже — больше слотов)</em></p>
       <h3>Редкость предметов</h3>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin:16px 0;">
-        <span style="padding:8px 16px; border-radius:8px; font-size:0.85rem; font-weight:600; color:#b0b0b0; border:1px solid #b0b0b0; background:#b0b0b010;">Обычный</span>
-        <span style="padding:8px 16px; border-radius:8px; font-size:0.85rem; font-weight:600; color:#4a8eff; border:1px solid #4a8eff; background:#4a8eff10;">Необычный</span>
-        <span style="padding:8px 16px; border-radius:8px; font-size:0.85rem; font-weight:600; color:#ffd700; border:1px solid #ffd700; background:#ffd70010;">Редкий</span>
-        <span style="padding:8px 16px; border-radius:8px; font-size:0.85rem; font-weight:600; color:#c084fc; border:1px solid #c084fc; background:#c084fc10;">Эпический</span>
-        <span style="padding:8px 16px; border-radius:8px; font-size:0.85rem; font-weight:600; color:#ff8c42; border:1px solid #ff8c42; background:#ff8c4210;">Легендарный</span>
+        <span style="padding:8px 16px; border-radius:8px; font-size:0.85rem; font-weight:600; color:#b0b0b0; border:1px solid #b0b0b0; background:#b0b0b010;">Серый (обычный)</span>
+        <span style="padding:8px 16px; border-radius:8px; font-size:0.85rem; font-weight:600; color:#4a8eff; border:1px solid #4a8eff; background:#4a8eff10;">Синий (магический)</span>
+        <span style="padding:8px 16px; border-radius:8px; font-size:0.85rem; font-weight:600; color:#c084fc; border:1px solid #c084fc; background:#c084fc10;">Фиолетовый (мифический)</span>
+        <span style="padding:8px 16px; border-radius:8px; font-size:0.85rem; font-weight:600; color:#ffd700; border:1px solid #ffd700; background:#ffd70010;">Золотой (легендарный)</span>
+        <span style="padding:8px 16px; border-radius:8px; font-size:0.85rem; font-weight:600; color:#ff4d4d; border:1px solid #ff4d4d; background:#ff4d4d10;">Оранжевый (артефакт)</span>
       </div>
       <p>Чем выше редкость — тем лучше доступные статы. Система как в Path of Exile.</p>
       <h3>Крафт</h3>
@@ -300,26 +300,26 @@
             <input type="number" id="weightCommon" min="1" value="1000000" style="width: 100%;">
           </div>
           <div class="control-group">
-            <label style="color: #4a8eff;">Необычный</label>
+            <label style="color: #4a8eff;">Магический</label>
             <input type="number" id="weightMagic" min="1" value="10000" style="width: 100%;">
           </div>
           <div class="control-group">
-            <label style="color: #ffd700;">Редкий</label>
+            <label style="color: #c084fc;">Мифический</label>
             <input type="number" id="weightRare" min="1" value="100" style="width: 100%;">
           </div>
           <div class="control-group">
-            <label style="color: #c084fc;">Эпический</label>
+            <label style="color: #ffd700;">Легендарный</label>
             <input type="number" id="weightEpic" min="1" value="10" style="width: 100%;">
           </div>
           <div class="control-group">
-            <label style="color: #ff8c42;">Легендарный</label>
+            <label style="color: #ff4d4d;">Артефакт</label>
             <input type="number" id="weightLegendary" min="1" value="1" style="width: 100%;">
           </div>
         </div>
         <div class="result-stats" style="grid-template-columns: 1fr 1fr 1fr;">
           <div class="res-item"><span class="label">Alpha (Множитель)</span><span class="value" id="luckAlphaRes">0.8</span></div>
           <div class="res-item"><span class="label">Шанс обычного</span><span class="value" id="luckCommonRes">95%</span></div>
-          <div class="res-item"><span class="label">Шанс легендарного</span><span class="value" id="luckLegendaryRes">0.01%</span></div>
+          <div class="res-item"><span class="label">Шанс артефакта</span><span class="value" id="luckLegendaryRes">0.01%</span></div>
         </div>
         <div class="chart-container"><canvas id="luckChart"></canvas></div>
       </div>
@@ -473,10 +473,10 @@
   let luckChart = new Chart(ctxLuck, {
     type: 'bar',
     data: {
-      labels: ['Обычный', 'Необычный', 'Редкий', 'Эпический', 'Легендарный'],
+      labels: ['Обычный', 'Магический', 'Мифический', 'Легендарный', 'Артефакт'],
       datasets: [{
         label: 'Шанс выпадения (%)', data: [0, 0, 0, 0, 0],
-        backgroundColor: ['#b0b0b0', '#4a8eff', '#ffd700', '#c084fc', '#ff8c42'], borderWidth: 0, borderRadius: 4
+        backgroundColor: ['#b0b0b0', '#4a8eff', '#c084fc', '#ffd700', '#ff4d4d'], borderWidth: 0, borderRadius: 4
       }]
     },
     options: {
