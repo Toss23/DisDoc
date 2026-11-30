@@ -28,19 +28,20 @@
     <a href="#concept">1. Концепция</a>
     <a href="#loop">2. Core Loop</a>
     <a href="#combat">3. Боевая система</a>
-    <a href="#dummies">4. Манекены</a>
-    <a href="#tree">5. Дерево пассивок</a>
-    <a href="#archetypes">6. Архетипы</a>
-    <a href="#stats">7. Характеристики</a>
-    <a href="#damage">8. Формула урона</a>
-    <a href="#xp">9. Кривая опыта</a>
-    <a href="#loot">10. Экипировка и крафт</a>
-    <a href="#economy">11. Экономика</a>
-    <a href="#monetization">12. Монетизация</a>
-    <a href="#retention">13. Удержание</a>
-    <a href="#armor">14. Защита (Броня)</a>
-    <a href="#luck">15. Удача и Лут</a>
-    <a href="#todo">16. Открытые вопросы</a>
+    <a href="#mana">4. Мана и активность игрока</a>
+    <a href="#dummies">5. Манекены</a>
+    <a href="#tree">6. Дерево пассивок</a>
+    <a href="#archetypes">7. Архетипы</a>
+    <a href="#stats">8. Характеристики</a>
+    <a href="#damage">9. Формула урона</a>
+    <a href="#xp">10. Кривая опыта</a>
+    <a href="#loot">11. Экипировка и крафт</a>
+    <a href="#economy">12. Экономика</a>
+    <a href="#monetization">13. Монетизация</a>
+    <a href="#retention">14. Удержание</a>
+    <a href="#armor">15. Защита (Броня)</a>
+    <a href="#luck">16. Удача и Лут</a>
+    <a href="#todo">17. Открытые вопросы</a>
   </nav>
 
   <main>
@@ -96,15 +97,70 @@
       <h2>3. Боевая система</h2>
       <ul>
         <li><strong>Автоатаки:</strong> персонаж бьет манекен автоматически с определенной скоростью атаки.</li>
-        <li><strong>Скиллы:</strong> у каждого оружия 5–7 уникальных скиллов.</li>
+        <li><strong>Скиллы:</strong> у каждого оружия 5–7 уникальных скиллов. Кастуются автоматически, тратя ману (раздел 4).</li>
         <li><strong>Типы урона:</strong> на старте отсутствуют. Возможное добавление позже (огонь, лед, физика).</li>
-        <li><strong>Активность игрока:</strong> в разработке. Вариант — клики накапливают крит-шанс до следующего крита или временно увеличивают урон.</li>
+        <li><strong>Активность игрока:</strong> клики восполняют ману, мана тратится на скиллы. Каждый клик также даёт временный бафф к урону. Подробности — раздел 4 «Мана и активность игрока».</li>
         <li><strong>Смерть персонажа:</strong> пока не проработана. Манекены (кроме первого) наносят урон: отражение, горящая земля, руны. Воскрешение — за просмотр рекламы.</li>
       </ul>
     </section>
 
+    <section id="mana">
+      <h2>4. Мана и активность игрока</h2>
+      <p>Мана — ресурс активного геймплея. Скиллы тратят ману и кастуются автоматически, пока маны хватает. Игрок может кликать, чтобы восполнять ману и ускорять бой — это создаёт мотивацию быть вовлечённым на любом этапе игры.</p>
+
+      <h3>Как это работает</h3>
+      <div class="cards" style="grid-template-columns: 1fr;">
+        <div class="card" style="display: flex; gap: 16px; align-items: center;">
+          <div style="font-size: 1.5rem; color: var(--accent); font-weight: 800;">1</div>
+          <div><strong>Скиллы:</strong> игрок выбирает набор скиллов из доступных его оружию. Скиллы кастуются автоматически в порядке списка.</div>
+        </div>
+        <div class="card" style="display: flex; gap: 16px; align-items: center;">
+          <div style="font-size: 1.5rem; color: var(--accent); font-weight: 800;">2</div>
+          <div><strong>Расход:</strong> каждый скилл стоит определённое количество маны. Если маны не хватает — скилл не кастуется, и герой ждёт.</div>
+        </div>
+        <div class="card" style="display: flex; gap: 16px; align-items: center;">
+          <div style="font-size: 1.5rem; color: var(--accent); font-weight: 800;">3</div>
+          <div><strong>Восполнение:</strong> мана восстанавливается пассивно (в секунду), за клики игрока и за успешные удары.</div>
+        </div>
+        <div class="card" style="display: flex; gap: 16px; align-items: center;">
+          <div style="font-size: 1.5rem; color: var(--accent); font-weight: 800;">4</div>
+          <div><strong>Клик-бафф:</strong> каждый клик временно повышает урон. Бафф затухает с каждым ударом — мотивация кликать постоянно.</div>
+        </div>
+      </div>
+
+      <h3>Параметры маны</h3>
+      <table>
+        <tr><th>Параметр</th><th>Описание</th></tr>
+        <tr><td><strong>Мана</strong></td><td>Максимальный запас маны.</td></tr>
+        <tr><td><strong>Мана в секунду</strong></td><td>Пассивная регенерация маны (на старте — 0).</td></tr>
+        <tr><td><strong>Мана за клик</strong></td><td>Сколько маны даёт один клик игрока.</td></tr>
+        <tr><td><strong>Мана за удар</strong></td><td>Сколько маны тратится на один удар обычной атакой (первый скилл у всех). Отдельные скиллы могут иметь свою стоимость.</td></tr>
+      </table>
+
+      <div class="callout">
+        <div class="callout-title">★ Пример (числа временные)</div>
+        Максимум маны — <strong>100</strong>. Удар обычной атакой стоит <strong>10</strong> маны. Один клик даёт <strong>5</strong> маны — то есть <strong>2 клика на удар</strong>. Если игрок накликает полную ману (100), герой сможет нанести 10 ударов подряд со своей скоростью атаки, пока мана не кончится.
+      </div>
+
+      <h3>Скиллы на оружии</h3>
+      <p>У каждого оружия — свой пул скиллов (5–7 штук). Игрок выбирает, какие скиллы поставить в активный набор. <strong>Обычная атака — первый скилл у всех оружий</strong>, она всегда доступна и тратит ману.</p>
+
+      <h3>Множитель урона за клик</h3>
+      <p>Каждый клик накладывает на персонажа временный бафф к урону. Бафф затухает с каждым ударом, поэтому его нужно постоянно поддерживать — это стимул кликать на любом этапе игры, а не только в начале.</p>
+      <table>
+        <tr><th>Параметр</th><th>Значение (временное)</th></tr>
+        <tr><td>Бонус урона за 1 клик</td><td>+1%</td></tr>
+        <tr><td>Максимум бонуса</td><td>+20% (20 кликов)</td></tr>
+        <tr><td>Затухание за 1 удар</td><td>−2%</td></tr>
+      </table>
+      <p style="color: var(--text-dim); font-size: 0.85rem;">*Бафф влияет как на обычные атаки, так и на скиллы. Позже появятся предметы и пассивки, усиливающие этот эффект (в том числе дающие крит-шанс за клики).</p>
+
+      <h3>Связь с DPS</h3>
+      <p>Базовый DPS (раздел 9) считается без учёта клик-баффа и предполагает неограниченную ману. Реальный урон за удар: <code>Средний урон × (1 + текущий клик-бафф)</code>. Бафф динамический — обновляется на клике и затухает на ударе.</p>
+    </section>
+
     <section id="dummies">
-      <h2>4. Манекены (прогрессия сложности)</h2>
+      <h2>5. Манекены (прогрессия сложности)</h2>
       <div class="cards">
         <div class="card"><h4>Первый манекен</h4><p>Безопасен, не наносит урона. Убийство занимает ~1 час.</p></div>
         <div class="card"><h4>Последующие</h4><p>HP растет в прогрессии (x2). Наносят урон: отражение, AoE, руны.</p></div>
@@ -113,7 +169,7 @@
     </section>
 
     <section id="tree">
-      <h2>5. Дерево пассивок</h2>
+      <h2>6. Дерево пассивок</h2>
       <div class="cards">
         <div class="card"><h4>Структура</h4><p>Одно большое дерево (как в PoE), 200 нодов на старте.</p></div>
         <div class="card"><h4>Очки</h4><p>1 очко за уровень. Максимальный уровень на старте — 70.</p></div>
@@ -132,7 +188,7 @@
     </section>
 
     <section id="archetypes">
-      <h2>6. Архетипы (оружие)</h2>
+      <h2>7. Архетипы (оружие)</h2>
       <div class="cards">
         <div class="card card-weapon" style="text-align:center;"><span style="font-size: 2.5rem; display:block; margin-bottom:8px;">🗡️</span><h4>Копье</h4><p>Пробитие брони. Игнорирует часть защиты манекена.</p></div>
         <div class="card card-weapon" style="text-align:center;"><span style="font-size: 2.5rem; display:block; margin-bottom:8px;">🔮</span><h4>Посох (Магия)</h4><p>Высокий крит-урон. Медленные, но мощные криты.</p></div>
@@ -142,7 +198,7 @@
     </section>
 
     <section id="stats">
-      <h2>7. Характеристики персонажа</h2>
+      <h2>8. Характеристики персонажа</h2>
       <p>Каждая характеристика влияет на определенные параметры персонажа и дает бонус к урону определенного оружия.</p>
       
       <h3>Основные характеристики</h3>
@@ -177,14 +233,23 @@
         <li><strong>Урон</strong> — базовый урон атаки (без учета оружия).</li>
         <li><strong>Крит шанс</strong> — вероятность критического удара. Стартовое значение: <strong>5%</strong>.</li>
         <li><strong>Крит урон</strong> — множитель критического удара. Стартовое значение: <strong>150%</strong> (1.5×).</li>
-        <li><strong>Защита</strong> — снижение входящего урона (см. раздел 14).</li>
+        <li><strong>Защита</strong> — снижение входящего урона (см. раздел 15).</li>
         <li><strong>Уклонение</strong> — шанс избежать атаки.</li>
-        <li><strong>Удача</strong> — влияет на качество лута (см. раздел 15).</li>
+        <li><strong>Удача</strong> — влияет на качество лута (см. раздел 16).</li>
       </ul>
+
+      <h3>Ресурс (Мана)</h3>
+      <ul>
+        <li><strong>Мана</strong> — максимальный запас маны.</li>
+        <li><strong>Мана в секунду</strong> — пассивная регенерация маны.</li>
+        <li><strong>Мана за клик</strong> — сколько маны восстанавливает клик игрока.</li>
+        <li><strong>Мана за удар</strong> — сколько маны тратится на удар обычной атакой.</li>
+      </ul>
+      <p><em>Механика маны подробно описана в разделе 4 «Мана и активность игрока».</em></p>
     </section>
 
     <section id="damage">
-      <h2>8. Формула урона (DPS)</h2>
+      <h2>9. Формула урона (DPS)</h2>
       <p>Итоговый урон персонажа рассчитывается по формуле, учитывающей базовый урон оружия, бонус от характеристик, критический урон, скорость атаки и множитель из дерева пассивок.</p>
 
       <div class="formula-display" style="font-size:0.9rem; line-height:1.7;">
@@ -203,7 +268,7 @@
     </section>
 
     <section id="xp">
-      <h2>9. Кривая опыта</h2>
+      <h2>10. Кривая опыта</h2>
       <p>Опыт, необходимый для перехода с уровня <strong>n</strong> на уровень <strong>n+1</strong>, рассчитывается по формуле с настраиваемым коэффициентом.</p>
 
       <div class="formula-display">
@@ -250,7 +315,7 @@
     </section>
 
     <section id="loot">
-      <h2>10. Экипировка и крафт</h2>
+      <h2>11. Экипировка и крафт</h2>
       <h3>Слоты экипировки (на старте)</h3>
       <p>Оружие · Нагрудник · Шлем · Перчатки <em style="color: var(--text-dim);">(позже — больше слотов)</em></p>
       <h3>Редкость предметов</h3>
@@ -276,7 +341,7 @@
     </section>
 
     <section id="economy">
-      <h2>11. Экономика</h2>
+      <h2>12. Экономика</h2>
       <table>
         <tr><th>Валюта</th><th>Как получить</th><th>Куда тратить</th></tr>
         <tr><td><strong>Золото</strong></td><td>С манекенов, продажа предметов</td><td>Крафт, улучшение, сброс дерева</td></tr>
@@ -287,7 +352,7 @@
     </section>
 
     <section id="monetization">
-      <h2>12. Монетизация</h2>
+      <h2>13. Монетизация</h2>
       <div class="cards">
         <div class="card"><h4>Модель</h4><p>Free-to-Play</p></div>
         <div class="card"><h4>Реклама</h4><p>Просмотр за донат-валюту, воскрешение героя, бонусы к дропу.</p></div>
@@ -297,7 +362,7 @@
     </section>
 
     <section id="retention">
-      <h2>13. Удержание (Retention)</h2>
+      <h2>14. Удержание (Retention)</h2>
       <ul>
         <li>Ежедневные награды (daily login).</li>
         <li>Ивенты с лимитированными скинами.</li>
@@ -307,7 +372,7 @@
     </section>
 
     <section id="armor">
-      <h2>14. Защитные механики (Броня)</h2>
+      <h2>15. Защитные механики (Броня)</h2>
       <p>Броня снижает входящий урон по формуле с убывающей полезностью. Чем больше брони, тем меньше прирост снижения урона.</p>
       <div class="formula-display">
         Снижение = <span style="display:inline-block; text-align:center; vertical-align:middle;"><span style="border-bottom:1px solid var(--accent); padding:0 4px;">A</span><br><span style="padding:0 4px;">A + D</span></span>
@@ -338,7 +403,7 @@
     </section>
 
     <section id="luck">
-      <h2>15. Удача и Лут</h2>
+      <h2>16. Удача и Лут</h2>
       <p>Удача изменяет шансы выпадения предметов. Механика использует возведение весов в степень <code>alpha</code>. Чем ниже <code>alpha</code>, тем чаще падают редкие предметы.</p>
       <div class="formula-display">
         alpha = <span style="display:inline-block; text-align:center; vertical-align:middle;"><span style="border-bottom:1px solid var(--accent); padding:0 4px;">K</span><br><span style="padding:0 4px;">K + cappedLuck</span></span>
@@ -394,18 +459,18 @@
     </section>
 
     <section id="todo">
-      <h2>16. Открытые вопросы</h2>
+      <h2>17. Открытые вопросы</h2>
       <p style="color: var(--text-dim); margin-bottom: 20px;">Кликай на пункты, чтобы отмечать выполненные. Прогресс сохраняется в браузере.</p>
       <div class="checklist">
         <div class="check-counter"><span>Прогресс проработки</span><span class="counter-value" id="counter">0 / 10</span></div>
         <div id="checklist-items">
-          <label class="check-item"><input type="checkbox" data-id="q1"><span class="check-box"></span><span class="check-text"><strong>Активность игрока:</strong> клики? активные скиллы? что делает игрок во время боя?</span></label>
+          <label class="check-item"><input type="checkbox" data-id="q1"><span class="check-box"></span><span class="check-text"><strong>Мана и клики:</strong> механика определена (раздел 4), но числа требуют балансировки — стоимость скиллов, регенерация, клик-бафф.</span></label>
           <label class="check-item"><input type="checkbox" data-id="q2"><span class="check-box"></span><span class="check-text"><strong>Скиллы на оружии:</strong> 5–7 скиллов — активные кнопки или пассивные эффекты?</span></label>
           <label class="check-item"><input type="checkbox" data-id="q3"><span class="check-box"></span><span class="check-text"><strong>Смерть персонажа:</strong> таймер? потеря прогресса? реклама за воскрешение?</span></label>
           <label class="check-item"><input type="checkbox" data-id="q4"><span class="check-box"></span><span class="check-text"><strong>Конкретные пассивки:</strong> проработать 20–30 ключевых нодов дерева.</span></label>
           <label class="check-item"><input type="checkbox" data-id="q5"><span class="check-box"></span><span class="check-text"><strong>Лимит инвентаря:</strong> сколько слотов? что при переполнении?</span></label>
           <label class="check-item"><input type="checkbox" data-id="q6"><span class="check-box"></span><span class="check-text"><strong>Камни для ролла статов:</strong> как работает ролл? можно ли зафиксировать стат?</span></label>
-          <label class="check-item"><input type="checkbox" data-id="q7"><span class="check-box"></span><span class="check-text"><strong>Баланс:</strong> формулы урона, HP манекенов, дропа — требуют прототипа.</span></label>
+          <label class="check-item"><input type="checkbox" data-id="q7"><span class="check-box"></span><span class="check-text"><strong>Баланс:</strong> формулы урона, HP манекенов, дропа, мана-механики и клик-баффа — требуют прототипа.</span></label>
           <label class="check-item"><input type="checkbox" data-id="q8"><span class="check-box"></span><span class="check-text"><strong>Название:</strong> «Train Your Hero» — рабочее. Подумать над уникальным.</span></label>
           <label class="check-item"><input type="checkbox" data-id="q9"><span class="check-box"></span><span class="check-text"><strong>Оффлайн-прогресс:</strong> добавлять ли позже? в каком виде?</span></label>
           <label class="check-item"><input type="checkbox" data-id="q10"><span class="check-box"></span><span class="check-text"><strong>Типы урона:</strong> добавлять ли стихии (огонь, лед, молния)?</span></label>
