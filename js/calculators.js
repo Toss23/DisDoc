@@ -172,7 +172,7 @@ function updateXp() {
   const exp = parseFloat(xpExpInput.value) || 1.5;
   const labels = [];
   const data = [];
-  for (let n = 1; n <= 70; n++) {
+  for (let n = 1; n <= 69; n++) {
     labels.push(n);
     data.push(startXP * Math.pow(n, exp));
   }
@@ -184,8 +184,8 @@ function updateXp() {
     const el = document.getElementById('xpL' + n);
     if (el) el.textContent = formatNum(startXP * Math.pow(n, exp));
   }
-  const el70 = document.getElementById('xpL70');
-  if (el70) el70.textContent = formatNum(startXP * Math.pow(70, exp));
+  const el69 = document.getElementById('xpL69');
+  if (el69) el69.textContent = formatNum(startXP * Math.pow(69, exp));
 }
 
 syncInputs(xpStartSlider, xpStartInput, updateXp);
