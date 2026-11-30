@@ -41,7 +41,6 @@
     <a href="#retention">14. Удержание</a>
     <a href="#armor">15. Защита (Броня)</a>
     <a href="#luck">16. Удача и Лут</a>
-    <a href="#todo">17. Открытые вопросы</a>
   </nav>
 
   <main>
@@ -100,7 +99,7 @@
         <li><strong>Скиллы:</strong> у каждого оружия 5–7 уникальных скиллов. Кастуются автоматически, тратя ману (раздел 4).</li>
         <li><strong>Типы урона:</strong> на старте отсутствуют. Возможное добавление позже (огонь, лед, физика).</li>
         <li><strong>Активность игрока:</strong> клики восполняют ману, мана тратится на скиллы. Каждый клик также даёт временный бафф к урону. Подробности — раздел 4 «Мана и активность игрока».</li>
-        <li><strong>Смерть персонажа:</strong> пока не проработана. Манекены (кроме первого) наносят урон: отражение, горящая земля, руны. Воскрешение — за просмотр рекламы.</li>
+        <li><strong>Смерть персонажа:</strong> манекены (кроме первого) наносят урон: отражение, горящая земля, руны. При смерти персонаж теряет опыт: <strong>10%</strong> после 30-го уровня, <strong>20%</strong> после 50-го. Затем уходит в медитацию: <strong>20 сек + 10 сек × уровень</strong>. Во время медитации герой находится в зоне без манекена, а полоска HP визуально восстанавливается за отведённое время.</li>
       </ul>
     </section>
 
@@ -474,26 +473,6 @@
           <div class="res-item"><span class="label">Шанс артефакта</span><span class="value" id="luckLegendaryRes">0.01%</span></div>
         </div>
         <div class="chart-container"><canvas id="luckChart"></canvas></div>
-      </div>
-    </section>
-
-    <section id="todo">
-      <h2>17. Открытые вопросы</h2>
-      <p style="color: var(--text-dim); margin-bottom: 20px;">Кликай на пункты, чтобы отмечать выполненные. Прогресс сохраняется в браузере.</p>
-      <div class="checklist">
-        <div class="check-counter"><span>Прогресс проработки</span><span class="counter-value" id="counter">0 / 10</span></div>
-        <div id="checklist-items">
-          <label class="check-item"><input type="checkbox" data-id="q1"><span class="check-box"></span><span class="check-text"><strong>Мана и клики:</strong> механика определена (раздел 4), но числа требуют балансировки — стоимость скиллов, регенерация, клик-бафф.</span></label>
-          <label class="check-item"><input type="checkbox" data-id="q2"><span class="check-box"></span><span class="check-text"><strong>Скиллы на оружии:</strong> 5–7 скиллов — активные кнопки или пассивные эффекты?</span></label>
-          <label class="check-item"><input type="checkbox" data-id="q3"><span class="check-box"></span><span class="check-text"><strong>Смерть персонажа:</strong> таймер? потеря прогресса? реклама за воскрешение?</span></label>
-          <label class="check-item"><input type="checkbox" data-id="q4"><span class="check-box"></span><span class="check-text"><strong>Конкретные пассивки:</strong> проработать 20–30 ключевых нодов дерева.</span></label>
-          <label class="check-item"><input type="checkbox" data-id="q5"><span class="check-box"></span><span class="check-text"><strong>Лимит инвентаря:</strong> сколько слотов? что при переполнении?</span></label>
-          <label class="check-item"><input type="checkbox" data-id="q6"><span class="check-box"></span><span class="check-text"><strong>Камни для ролла статов:</strong> как работает ролл? можно ли зафиксировать стат?</span></label>
-          <label class="check-item"><input type="checkbox" data-id="q7"><span class="check-box"></span><span class="check-text"><strong>Баланс:</strong> формулы урона, HP манекенов, дропа, мана-механики и клик-баффа — требуют прототипа.</span></label>
-          <label class="check-item"><input type="checkbox" data-id="q8"><span class="check-box"></span><span class="check-text"><strong>Название:</strong> «Train Your Hero» — рабочее. Подумать над уникальным.</span></label>
-          <label class="check-item"><input type="checkbox" data-id="q9"><span class="check-box"></span><span class="check-text"><strong>Оффлайн-прогресс:</strong> добавлять ли позже? в каком виде?</span></label>
-          <label class="check-item"><input type="checkbox" data-id="q10"><span class="check-box"></span><span class="check-text"><strong>Типы урона:</strong> добавлять ли стихии (огонь, лед, молния)?</span></label>
-        </div>
       </div>
     </section>
 

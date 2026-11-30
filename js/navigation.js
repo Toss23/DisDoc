@@ -14,20 +14,3 @@ window.addEventListener('scroll', () => {
   });
 });
 
-// ===== Чек-лист (localStorage) =====
-
-const checkboxes = document.querySelectorAll('.check-item input[type="checkbox"]');
-const counter = document.getElementById('counter');
-function updateCounter() {
-  const checked = document.querySelectorAll('.check-item input:checked').length;
-  counter.textContent = checked + ' / ' + checkboxes.length;
-}
-checkboxes.forEach(cb => {
-  const saved = localStorage.getItem('tyh_' + cb.dataset.id);
-  if (saved === 'true') cb.checked = true;
-  cb.addEventListener('change', () => {
-    localStorage.setItem('tyh_' + cb.dataset.id, cb.checked);
-    updateCounter();
-  });
-});
-updateCounter();
