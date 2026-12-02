@@ -125,7 +125,7 @@ const state = {
   dead: false, meditating: false, meditationStartTime: 0, meditationEndTime: 0,
   attackTimer: 0, dummyAttackTimer: 0, lastTickTime: 0,
   inventory: [], gold: 0, nodeRanks: {},
-  nextItemId: 1,
+  nextItemId: 1, maxUnlockedDummyLevel: 1,
 };
 
 function newPlayer() {
@@ -142,7 +142,8 @@ function newPlayer() {
 }
 
 function newDummy(level) {
-  return { level, hp: TUNING.dummyHp, maxHp: TUNING.dummyHp, damage: level === 1 ? 0 : (level - 1) * 3 };
+  const hp = TUNING.dummyHp * Math.pow(2, level - 1);
+  return { level, hp, maxHp: hp, damage: level === 1 ? 0 : (level - 1) * 3 };
 }
 
 function initWeapon(weaponId) {
@@ -170,6 +171,7 @@ function resetGame() {
   state.equipped = null;
   state.nodeRanks = { start: 1 };
   state.nextItemId = 1;
+  state.maxUnlockedDummyLevel = 1;
   initWeapon('sword');
   renderAll();
 }
@@ -395,8 +397,13 @@ function dealDamage(multiplier, skill) {
   log(`${prefix}: ${Math.round(dmg)}${isCrit ? ' КРИТ!' : ''}`, isCrit ? 'crit' : (skill ? 'skill' : 'hit'));
   checkLevelUp();
   if (d.hp <= 0) {
-    log(`💥 Манекен разрушен — новый ур. ${d.level}`, 'reward');
-    state.dummy = newDummy(d.level);
+    const oldLevel = d.level;
+    if (oldLevel >= state.maxUnlockedDummyLevel && oldLevel < TUNING.dummyMaxLevel) {
+      state.maxUnlockedDummyLevel = oldLevel + 1;
+      log(`🔓 Открыт манекен ур. ${oldLevel + 1}`, 'level');
+    }
+    log(`💥 Манекен разрушен — новый ур. ${oldLevel}`, 'reward');
+    state.dummy = newDummy(oldLevel);
   }
 }
 
@@ -492,7 +499,7 @@ function switchWeapon(weaponId) {
 
 function switchDummy(delta) {
   const next = state.dummyLevel + delta;
-  if (next < 1 || next > TUNING.dummyMaxLevel) return;
+  if (next < 1 || next > state.maxUnlockedDummyLevel) return;
   state.dummyLevel = next;
   state.dummy = newDummy(next);
   state.attackTimer = 0;
@@ -574,6 +581,8 @@ function updateUI() {
   document.getElementById('clickBuff').textContent = '+' + Math.round(p.clickBuff * 100) + '%';
   document.getElementById('clickBuffFill').style.width = (p.clickBuff / TUNING.clickBuffMax * 100) + '%';
   document.getElementById('dummyLevel').textContent = d.level;
+  document.getElementById('prevDummy').disabled = state.dummyLevel <= 1;
+  document.getElementById('nextDummy').disabled = state.dummyLevel >= state.maxUnlockedDummyLevel;
   document.getElementById('dummyHpFill').style.width = Math.max(0, d.hp / d.maxHp * 100) + '%';
   document.getElementById('dummyHpText').textContent = `${fmt(Math.max(0, d.hp))} / ${fmt(d.maxHp)}`;
   document.getElementById('gold').textContent = state.gold;

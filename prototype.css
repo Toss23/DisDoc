@@ -171,7 +171,8 @@ h3 {
   font-size: 1rem;
 }
 
-.dummy-nav:hover { border-color: var(--accent); color: var(--accent); }
+.dummy-nav:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.dummy-nav:disabled { opacity: 0.3; cursor: not-allowed; }
 
 .dummy-area {
   position: relative;
