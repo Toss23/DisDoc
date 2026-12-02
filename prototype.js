@@ -64,48 +64,6 @@ const TREE = [
   { id: 'm_s8', name: 'Стоимость маны', emoji: '🔽', desc: '−25% стоимость атаки', branch: 'mage', angle: 90, radius: 430, effect: { attackCostReducePct: 0.25 }, maxRank: 1, requires: ['m_s5'] },
   { id: 'm_s9', name: 'Мудрость', emoji: '📖', desc: '+6 ИНТ', branch: 'mage', angle: 110, radius: 430, effect: { int: 6 }, maxRank: 1, requires: ['m_s5'] },
   { id: 'm_side_s', name: 'Медитация', emoji: '🧘', desc: '+6 мана/с', branch: 'mage', angle: 130, radius: 360, effect: { manaRegen: 6 }, maxRank: 1, requires: ['m_s9'] },
-
-  // Центральные узлы
-  { id: 'c_hp', name: 'Здоровье', emoji: '❤️', desc: '+50 HP', branch: 'center', angle: 0, radius: 80, effect: { flatMaxHp: 50 }, maxRank: 1, requires: ['start'] },
-  { id: 'c_dmg', name: 'Сила', emoji: '⚔️', desc: '+5 урона', branch: 'center', angle: 180, radius: 80, effect: { flatDamage: 5 }, maxRank: 1, requires: ['start'] },
-  { id: 'c_crit', name: 'Удача', emoji: '🍀', desc: '+3% крит шанс', branch: 'center', angle: 45, radius: 80, effect: { critChance: 0.03 }, maxRank: 1, requires: ['start'] },
-  { id: 'c_spd', name: 'Проворство', emoji: '🏃', desc: '+5% скорость', branch: 'center', angle: 135, radius: 80, effect: { attackSpeed: 0.05 }, maxRank: 1, requires: ['start'] },
-  { id: 'c_mana', name: 'Источник', emoji: '💧', desc: '+25 макс. маны', branch: 'center', angle: 225, radius: 80, effect: { maxMana: 25 }, maxRank: 1, requires: ['start'] },
-  { id: 'c_regen', name: 'Восстановление', emoji: '❤️‍🩹', desc: '+1 HP/с', branch: 'center', angle: 315, radius: 80, effect: { hpRegen: 1 }, maxRank: 1, requires: ['start'] },
-  { id: 'c_critdmg', name: 'Жестокость', emoji: '💥', desc: '+20% крит урон', branch: 'center', angle: 22, radius: 160, effect: { critDamage: 0.20 }, maxRank: 1, requires: ['c_crit'] },
-  { id: 'c_leech', name: 'Вампиризм', emoji: '🩸', desc: '+2% вампиризм', branch: 'center', angle: 158, radius: 160, effect: { hpLeech: 0.02 }, maxRank: 1, requires: ['c_spd'] },
-  { id: 'c_dmg2', name: 'Мощь', emoji: '⚔️', desc: '+10 урона', branch: 'center', angle: 202, radius: 160, effect: { flatDamage: 10 }, maxRank: 1, requires: ['c_dmg'] },
-  { id: 'c_hp2', name: 'Стойкость', emoji: '❤️', desc: '+80 HP', branch: 'center', angle: 338, radius: 160, effect: { flatMaxHp: 80 }, maxRank: 1, requires: ['c_hp'] },
-
-  // Воин — доп. ветка
-  { id: 'w_e1', name: 'Живучесть', emoji: '❤️‍🩹', desc: '+1.5 HP/с', branch: 'warrior', angle: 250, radius: 220, effect: { hpRegen: 1.5 }, maxRank: 1, requires: ['w_s2'] },
-  { id: 'w_e2', name: 'Вампиризм', emoji: '🩸', desc: '+3% вампиризм', branch: 'warrior', angle: 170, radius: 360, effect: { hpLeech: 0.03 }, maxRank: 1, requires: ['w_s4'] },
-  { id: 'w_e3', name: 'Живучесть II', emoji: '❤️‍🩹', desc: '+2 HP/с', branch: 'warrior', angle: 250, radius: 430, effect: { hpRegen: 2 }, maxRank: 1, requires: ['w_side_s'] },
-  { id: 'w_e4', name: 'Кровопийца', emoji: '🩸', desc: '+4% вампиризм', branch: 'warrior', angle: 230, radius: 500, effect: { hpLeech: 0.04 }, maxRank: 1, requires: ['w_e2'] },
-  { id: 'w_e5', name: 'Ярость', emoji: '🔥', desc: 'Урон +20%', branch: 'warrior', angle: 210, radius: 570, effect: { dmgMult: 0.20 }, maxRank: 1, requires: ['w_s8'] },
-  { id: 'w_e6', name: 'Титан', emoji: '🗿', desc: '+150 HP', branch: 'warrior', angle: 230, radius: 570, effect: { flatMaxHp: 150 }, maxRank: 1, requires: ['w_e4'] },
-  { id: 'w_e7', name: 'Несокрушимость', emoji: '🛡️', desc: 'HP +10%', branch: 'warrior', angle: 190, radius: 570, effect: { hpMult: 0.10 }, maxRank: 1, requires: ['w_s7'] },
-  { id: 'w_e8', name: 'Стойкость II', emoji: '🛡️', desc: '+120 HP', branch: 'warrior', angle: 250, radius: 500, effect: { flatMaxHp: 120 }, maxRank: 1, requires: ['w_e3'] },
-
-  // Разбойник — доп. ветка
-  { id: 'r_e1', name: 'Рефлексы', emoji: '⚡', desc: '+10% скорость', branch: 'rogue', angle: 290, radius: 220, effect: { attackSpeed: 0.10 }, maxRank: 1, requires: ['r_s1'] },
-  { id: 'r_e2', name: 'Точность II', emoji: '🎯', desc: '+6% крит шанс', branch: 'rogue', angle: 350, radius: 360, effect: { critChance: 0.06 }, maxRank: 1, requires: ['r_s3'] },
-  { id: 'r_e3', name: 'Ловкач', emoji: '🏃', desc: '+8 ЛОВ', branch: 'rogue', angle: 330, radius: 360, effect: { agi: 8 }, maxRank: 1, requires: ['r_s5'] },
-  { id: 'r_e4', name: 'Кровопускание', emoji: '🩸', desc: '+3% вампиризм', branch: 'rogue', angle: 310, radius: 500, effect: { hpLeech: 0.03 }, maxRank: 1, requires: ['r_s7'] },
-  { id: 'r_e5', name: 'Скорость III', emoji: '⚡', desc: '+20% скорость', branch: 'rogue', angle: 350, radius: 500, effect: { attackSpeed: 0.20 }, maxRank: 1, requires: ['r_s9'] },
-  { id: 'r_e6', name: 'Крит III', emoji: '💥', desc: '+40% крит урон', branch: 'rogue', angle: 330, radius: 570, effect: { critDamage: 0.40 }, maxRank: 1, requires: ['r_s8'] },
-  { id: 'r_e7', name: 'Тень', emoji: '🌑', desc: 'Скорость +15%', branch: 'rogue', angle: 310, radius: 570, effect: { speedMult: 0.15 }, maxRank: 1, requires: ['r_e4'] },
-  { id: 'r_e8', name: 'Клинок', emoji: '🗡️', desc: '+12 урона', branch: 'rogue', angle: 350, radius: 500, effect: { flatDamage: 12 }, maxRank: 1, requires: ['r_e2'] },
-
-  // Маг — доп. ветка
-  { id: 'm_e1', name: 'Реген HP', emoji: '❤️‍🩹', desc: '+1 HP/с', branch: 'mage', angle: 130, radius: 220, effect: { hpRegen: 1 }, maxRank: 1, requires: ['m_s3'] },
-  { id: 'm_e2', name: 'Мана IV', emoji: '💧', desc: '+5 мана/с', branch: 'mage', angle: 70, radius: 360, effect: { manaRegen: 5 }, maxRank: 1, requires: ['m_s4'] },
-  { id: 'm_e3', name: 'Мудрец', emoji: '🧠', desc: '+8 ИНТ', branch: 'mage', angle: 110, radius: 360, effect: { int: 8 }, maxRank: 1, requires: ['m_s6'] },
-  { id: 'm_e4', name: 'Жизненная сила', emoji: '❤️‍🩹', desc: '+2 HP/с', branch: 'mage', angle: 150, radius: 430, effect: { hpRegen: 2 }, maxRank: 1, requires: ['m_e1'] },
-  { id: 'm_e5', name: 'Мана V', emoji: '💧', desc: '+8 мана/с', branch: 'mage', angle: 70, radius: 500, effect: { manaRegen: 8 }, maxRank: 1, requires: ['m_s7'] },
-  { id: 'm_e6', name: 'Чародей', emoji: '✨', desc: 'Урон +20%', branch: 'mage', angle: 90, radius: 570, effect: { dmgMult: 0.20 }, maxRank: 1, requires: ['m_s8'] },
-  { id: 'm_e7', name: 'Архимаг', emoji: '🔮', desc: '+10 ИНТ', branch: 'mage', angle: 110, radius: 570, effect: { int: 10 }, maxRank: 1, requires: ['m_e3'] },
-  { id: 'm_e8', name: 'Пламя', emoji: '🔥', desc: '+2 HP/с', branch: 'mage', angle: 90, radius: 500, effect: { hpRegen: 2 }, maxRank: 1, requires: ['m_e4'] },
 ];
 
 // ===== Редкости оружия =====
@@ -118,10 +76,10 @@ const RARITY_TIERS = {
 };
 
 const WEAPON_STAT_POOL = {
-  sword: ['damage', 'flatMaxHp', 'str', 'critChance', 'attackSpeed', 'hpLeech'],
-  spear: ['damage', 'critChance', 'critDamage', 'agi', 'attackSpeed', 'hpLeech'],
-  bow:   ['damage', 'attackSpeed', 'critChance', 'agi', 'critDamage', 'hpRegen'],
-  staff: ['damage', 'manaRegen', 'critDamage', 'int', 'attackCostReducePct', 'hpRegen'],
+  sword: ['damage', 'flatMaxHp', 'str', 'critChance', 'attackSpeed'],
+  spear: ['damage', 'critChance', 'critDamage', 'agi', 'attackSpeed'],
+  bow:   ['damage', 'attackSpeed', 'critChance', 'agi', 'critDamage'],
+  staff: ['damage', 'manaRegen', 'critDamage', 'int', 'attackCostReducePct'],
 };
 
 const STAT_RANGES = {
@@ -135,8 +93,6 @@ const STAT_RANGES = {
   str: [1, 5],
   agi: [1, 5],
   int: [1, 5],
-  hpRegen: [0.5, 3],
-  hpLeech: [0.01, 0.05],
 };
 
 const TUNING = {
@@ -145,7 +101,6 @@ const TUNING = {
   dummyHp: 1000000, dummyMaxLevel: 10,
   deathXpLoss30: 0.10, deathXpLoss50: 0.20,
   maxInventory: 20,
-  maxLevel: 50,
 };
 
 // ===== Состояние =====
@@ -155,7 +110,6 @@ const state = {
   attackTimer: 0, dummyAttackTimer: 0, lastTickTime: 0,
   inventory: [], gold: 0, nodeRanks: {},
   nextItemId: 1, maxUnlockedDummyLevel: 1,
-  autosell: { enabled: false, rarity: 'common' },
 };
 
 function newPlayer() {
@@ -167,7 +121,7 @@ function newPlayer() {
     baseDamage: 10, baseAttackSpeed: 1,
     baseCritChance: 0.05, baseCritDamage: 1.5,
     clickBuff: 0, str: 0, agi: 0, int: 0, statPoints: 0,
-    bonuses: { flatDamage: 0, flatMaxHp: 0, critChance: 0, critDamage: 0, attackSpeed: 0, manaRegen: 0, maxMana: 0, attackCostReducePct: 0, dmgMult: 0, speedMult: 0, hpMult: 0, hpRegen: 0, hpLeech: 0 },
+    bonuses: { flatDamage: 0, flatMaxHp: 0, critChance: 0, critDamage: 0, attackSpeed: 0, manaRegen: 0, maxMana: 0, attackCostReducePct: 0, dmgMult: 0, speedMult: 0, hpMult: 0 },
   };
 }
 
@@ -204,7 +158,6 @@ function resetGame() {
   state.maxUnlockedDummyLevel = 1;
   initWeapon('sword');
   renderAll();
-  saveState();
 }
 
 // ===== Предметы =====
@@ -341,8 +294,6 @@ function getMaxHp() {
 }
 function getMaxMana() { return state.player.baseMaxMana + state.player.bonuses.maxMana; }
 function getManaRegen() { return state.player.baseManaRegen + state.player.bonuses.manaRegen + getItemStat('manaRegen'); }
-function getHpRegen() { return state.player.bonuses.hpRegen + getItemStat('hpRegen'); }
-function getHpLeech() { return state.player.bonuses.hpLeech + getItemStat('hpLeech'); }
 function getSkillCost(skill) {
   if (skill.isBasic) {
     const reduce = Math.min(0.9, (state.player.bonuses.attackCostReducePct || 0) + getItemStat('attackCostReducePct'));
@@ -355,10 +306,6 @@ function getSkillCost(skill) {
 function tick(now) {
   const dt = state.lastTickTime ? (now - state.lastTickTime) / 1000 : 0;
   state.lastTickTime = now;
-  if (!state._lastSave || now - state._lastSave > 2000) {
-    state._lastSave = now;
-    if (state.player) saveState();
-  }
 
   if (state.meditating) {
     const total = state.meditationEndTime - state.meditationStartTime;
@@ -383,8 +330,6 @@ function tick(now) {
   const p = state.player;
   const d = state.dummy;
   p.mana = Math.min(getMaxMana(), p.mana + getManaRegen() * dt);
-  const hpRegen = getHpRegen();
-  if (hpRegen > 0) p.hp = Math.min(getMaxHp(), p.hp + hpRegen * dt);
 
   state.attackTimer -= dt;
   if (state.attackTimer <= 0) {
@@ -427,8 +372,6 @@ function dealDamage(multiplier, skill) {
   const isCrit = Math.random() < getCritChance();
   if (isCrit) dmg *= getCritDamage();
   d.hp = Math.max(0, d.hp - dmg);
-  const leech = getHpLeech();
-  if (leech > 0) p.hp = Math.min(getMaxHp(), p.hp + dmg * leech);
   p.clickBuff = Math.max(0, p.clickBuff - TUNING.clickBuffDecayPerHit);
   p.xp += dmg;
   state.gold += Math.round(dmg);
@@ -451,7 +394,7 @@ function dealDamage(multiplier, skill) {
 function checkLevelUp() {
   const p = state.player;
   let leveled = false;
-  while (p.xp >= p.xpNeeded && p.level < TUNING.maxLevel) {
+  while (p.xp >= p.xpNeeded) {
     p.xp -= p.xpNeeded;
     p.level++;
     p.statPoints++;
@@ -462,7 +405,6 @@ function checkLevelUp() {
     rollLoot();
     leveled = true;
   }
-  if (p.level >= TUNING.maxLevel) p.xp = Math.min(p.xp, p.xpNeeded);
   if (leveled) { renderTree(); renderSkills(); }
 }
 
@@ -474,24 +416,11 @@ function rollLoot() {
   for (const [k, r] of entries) { roll -= r.weight; if (roll <= 0) { rarityKey = k; break; } }
   const types = ['sword', 'spear', 'bow', 'staff'];
   const weaponType = types[Math.floor(Math.random() * types.length)];
-
-  if (state.autosell.enabled) {
-    const targetTier = RARITY_TIERS[state.autosell.rarity].tier;
-    if (RARITY_TIERS[rarityKey].tier <= targetTier) {
-      const goldGain = 10 * RARITY_TIERS[rarityKey].tier;
-      state.gold += goldGain;
-      log(`💰 Автопродажа: ${RARITY_TIERS[rarityKey].emoji} ${WEAPONS[weaponType].name} +${goldGain}💰`, 'loot');
-      return;
-    }
-  }
-
   const item = createWeaponItem(weaponType, rarityKey);
   state.inventory.push(item);
   if (state.inventory.length > TUNING.maxInventory) {
-    const idx = state.inventory.findIndex(i => i.id !== state.equipped);
-    const removed = state.inventory.splice(idx >= 0 ? idx : 0, 1)[0];
+    const removed = state.inventory.shift();
     if (state.equipped === removed.id) { state.equipped = null; clampHp(); }
-    if (removed) log(`⚠️ Инвентарь переполнен — убран предмет`, 'info');
   }
   log(`${RARITY_TIERS[rarityKey].emoji} Дроп: ${WEAPONS[weaponType].name} (${RARITY_TIERS[rarityKey].name})`, 'loot');
   renderInventory();
@@ -587,8 +516,6 @@ function applyEffect(eff) {
   if (eff.manaRegen) p.bonuses.manaRegen += eff.manaRegen;
   if (eff.maxMana) p.bonuses.maxMana += eff.maxMana;
   if (eff.attackCostReducePct) p.bonuses.attackCostReducePct += eff.attackCostReducePct;
-  if (eff.hpRegen) p.bonuses.hpRegen += eff.hpRegen;
-  if (eff.hpLeech) p.bonuses.hpLeech += eff.hpLeech;
   if (eff.dmgMult) p.bonuses.dmgMult += eff.dmgMult;
   if (eff.speedMult) p.bonuses.speedMult += eff.speedMult;
   if (eff.hpMult) p.bonuses.hpMult += eff.hpMult;
@@ -617,18 +544,6 @@ function renderAll() {
 
 function fmt(n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
 
-function updateInventoryButtons() {
-  document.querySelectorAll('.inv-item').forEach(el => {
-    const id = parseInt(el.dataset.id);
-    const item = state.inventory.find(i => i.id === id);
-    if (!item) return;
-    const upBtn = el.querySelector('[data-action="upgrade"]');
-    const reBtn = el.querySelector('[data-action="reroll"]');
-    if (upBtn) upBtn.disabled = state.gold < upgradeCost(item);
-    if (reBtn) reBtn.disabled = state.gold < rerollCost(item);
-  });
-}
-
 function updateUI() {
   const p = state.player, d = state.dummy;
   document.getElementById('level').textContent = p.level;
@@ -644,8 +559,6 @@ function updateUI() {
   document.getElementById('critDamage').textContent = Math.round(getCritDamage() * 100) + '%';
   document.getElementById('manaRegen').textContent = getManaRegen();
   document.getElementById('manaPerClick').textContent = p.manaPerClick;
-  document.getElementById('hpRegen').textContent = getHpRegen().toFixed(1);
-  document.getElementById('hpLeech').textContent = Math.round(getHpLeech() * 100) + '%';
   document.getElementById('statStr').textContent = p.str;
   document.getElementById('statAgi').textContent = p.agi;
   document.getElementById('statInt').textContent = p.int;
@@ -656,11 +569,7 @@ function updateUI() {
   document.getElementById('nextDummy').disabled = state.dummyLevel >= state.maxUnlockedDummyLevel;
   document.getElementById('dummyHpFill').style.width = Math.max(0, d.hp / d.maxHp * 100) + '%';
   document.getElementById('dummyHpText').textContent = `${fmt(Math.max(0, d.hp))} / ${fmt(d.maxHp)}`;
-  if (state._lastGold !== state.gold) {
-    state._lastGold = state.gold;
-    document.getElementById('gold').textContent = state.gold;
-    updateInventoryButtons();
-  }
+  document.getElementById('gold').textContent = state.gold;
 
   const eqEl = document.getElementById('equippedInfo');
   if (eqEl) {
@@ -727,8 +636,6 @@ function formatStatValue(key, value) {
     case 'attackSpeed': return '+' + Math.round(value * 100) + '%⚡';
     case 'manaRegen': return '+' + value.toFixed(1) + '💧';
     case 'attackCostReducePct': return '−' + Math.round(value * 100) + '%🔽';
-    case 'hpRegen': return '+' + value.toFixed(1) + '❤️‍🩹';
-    case 'hpLeech': return '+' + (value * 100).toFixed(1) + '%🩸';
     default: return '+' + value.toFixed(1);
   }
 }
@@ -745,8 +652,6 @@ function statTitle(key, value) {
     attackSpeed: `Скорость атаки: +${(value*100).toFixed(1)}%`,
     manaRegen: `Мана реген: +${value.toFixed(2)}/с`,
     attackCostReducePct: `Стоимость обычной атаки: −${(value*100).toFixed(1)}%`,
-    hpRegen: `Реген HP: +${value.toFixed(2)}/с`,
-    hpLeech: `Вампиризм: +${(value*100).toFixed(1)}% от урона`,
   };
   return map[key] || key;
 }
@@ -910,92 +815,21 @@ function hitDummy() {
   setTimeout(() => el.style.transform = '', 100);
 }
 
-// ===== Сохранение =====
-const STORAGE_KEY = 'tyh_save_v1';
-
-function saveState() {
-  try {
-    const data = {
-      player: state.player,
-      weapon: state.weapon,
-      equipped: state.equipped,
-      skills: state.skills.map(s => ({ id: s.id, enabled: s.enabled })),
-      dummyLevel: state.dummyLevel,
-      dummy: { level: state.dummy.level, hp: state.dummy.hp, maxHp: state.dummy.maxHp, damage: state.dummy.damage },
-      dead: state.dead,
-      inventory: state.inventory,
-      gold: state.gold,
-      nodeRanks: state.nodeRanks,
-      nextItemId: state.nextItemId,
-      maxUnlockedDummyLevel: state.maxUnlockedDummyLevel,
-      autosell: state.autosell,
-    };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  } catch (e) { console.warn('saveState failed', e); }
-}
-
-function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return false;
-    const data = JSON.parse(raw);
-    if (!data || !data.player) return false;
-    const def = newPlayer();
-    state.player = { ...def, ...data.player, bonuses: { ...def.bonuses, ...(data.player.bonuses || {}) } };
-    state.weapon = data.weapon || 'sword';
-    const w = WEAPONS[state.weapon];
-    const savedEnabled = (data.skills || []).reduce((m, s) => { m[s.id] = s.enabled; return m; }, {});
-    state.skills = w.skills.map(s => ({ ...s, enabled: savedEnabled[s.id] !== undefined ? savedEnabled[s.id] : true, cooldownRemaining: 0 }));
-    state.dummyLevel = data.dummyLevel || 1;
-    state.dummy = data.dummy || newDummy(state.dummyLevel);
-    state.dead = !!data.dead;
-    state.inventory = data.inventory || [];
-    state.equipped = data.equipped || null;
-    if (state.equipped && !state.inventory.find(i => i.id === state.equipped)) state.equipped = null;
-    state.gold = data.gold || 0;
-    state.nodeRanks = data.nodeRanks || { start: 1 };
-    state.nextItemId = data.nextItemId || 1;
-    state.maxUnlockedDummyLevel = data.maxUnlockedDummyLevel || 1;
-    state.autosell = data.autosell || { enabled: false, rarity: 'common' };
-    state.meditating = false;
-    state.attackTimer = 0;
-    state.dummyAttackTimer = 0;
-    state.lastTickTime = 0;
-    if (state.dead || state.player.hp <= 0) {
-      state.dead = false;
-      state.player.hp = getMaxHp();
-    }
-    return true;
-  } catch (e) { console.warn('loadState failed', e); return false; }
-}
-
 // ===== Старт =====
 function init() {
-  if (!loadState()) {
-    resetGame();
-  } else {
-    renderAll();
-    log('💾 Прогресс загружен', 'info');
-  }
+  resetGame();
   document.getElementById('clickBtn').addEventListener('click', clickAction);
   document.getElementById('prevDummy').addEventListener('click', () => switchDummy(-1));
   document.getElementById('nextDummy').addEventListener('click', () => switchDummy(1));
   document.getElementById('resetBtn').addEventListener('click', () => {
     if (confirm('Сбросить прогресс?')) { logs.length = 0; resetGame(); }
   });
-  const asEnabled = document.getElementById('autosellEnabled');
-  const asRarity = document.getElementById('autosellRarity');
-  asEnabled.checked = state.autosell.enabled;
-  asRarity.value = state.autosell.rarity;
-  asEnabled.addEventListener('change', e => { state.autosell.enabled = e.target.checked; saveState(); });
-  asRarity.addEventListener('change', e => { state.autosell.rarity = e.target.value; saveState(); });
   document.addEventListener('keydown', e => {
     if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON') {
       e.preventDefault();
       clickAction();
     }
   });
-  window.addEventListener('beforeunload', saveState);
   requestAnimationFrame(tick);
 }
 
