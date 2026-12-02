@@ -35,6 +35,25 @@ body {
 
 @media (max-width: 900px) {
   .game { grid-template-columns: 1fr; }
+  body { padding: 10px; }
+  .panel { padding: 14px; }
+  .dummy-emoji { font-size: 4rem; }
+}
+
+@media (max-width: 500px) {
+  .tree-container { gap: 6px; }
+  .tree-node { min-height: 64px; padding: 4px 2px; }
+  .node-name { font-size: 0.58rem; line-height: 1.15; word-break: break-word; }
+  .node-rank { font-size: 0.55rem; }
+  .node-emoji { font-size: 1rem; }
+  .stats-grid { font-size: 0.72rem; gap: 4px; }
+  .stats-grid > div { padding: 4px 6px; }
+  .click-btn { padding: 14px; font-size: 1rem; }
+  .click-btn > span:first-child { font-size: 1.3rem; }
+  .dummy-emoji { font-size: 3.5rem; }
+  .combat-log { height: 110px; font-size: 0.75rem; }
+  .skill-item { font-size: 0.78rem; padding: 6px 8px; }
+  .tree-legend { max-height: 140px; font-size: 0.68rem; }
 }
 
 .panel {
