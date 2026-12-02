@@ -36,17 +36,37 @@ const WEAPONS = {
   },
 };
 
+// ===== Дерево =====
 const TREE = [
-  { id: 'start', name: 'Начало', emoji: '🌟', desc: 'Корень дерева', branch: null, cost: 0, requires: [] },
-  { id: 'w1', name: 'Сила I', emoji: '⚔️', desc: '+1 СИЛ', branch: 'warrior', cost: 1, requires: ['start'], effect: { str: 1 } },
-  { id: 'w2', name: 'Сила II', emoji: '⚔️', desc: '+2 СИЛ', branch: 'warrior', cost: 2, requires: ['w1'], effect: { str: 2 } },
-  { id: 'w3', name: 'Чемпион', emoji: '👑', desc: '+4 СИЛ, +100 HP', branch: 'warrior', cost: 3, requires: ['w2'], effect: { str: 4, maxHp: 100 } },
-  { id: 'r1', name: 'Ловкость I', emoji: '🏃', desc: '+1 ЛОВ', branch: 'rogue', cost: 1, requires: ['start'], effect: { agi: 1 } },
-  { id: 'r2', name: 'Ловкость II', emoji: '🏃', desc: '+2 ЛОВ', branch: 'rogue', cost: 2, requires: ['r1'], effect: { agi: 2 } },
-  { id: 'r3', name: 'Тень', emoji: '🌙', desc: '+4 ЛОВ, +15% крит. урон', branch: 'rogue', cost: 3, requires: ['r2'], effect: { agi: 4, critDamage: 0.15 } },
-  { id: 'm1', name: 'Интеллект I', emoji: '🧠', desc: '+1 ИНТ', branch: 'mage', cost: 1, requires: ['start'], effect: { int: 1 } },
-  { id: 'm2', name: 'Интеллект II', emoji: '🧠', desc: '+2 ИНТ', branch: 'mage', cost: 2, requires: ['m1'], effect: { int: 2 } },
-  { id: 'm3', name: 'Архимаг', emoji: '🔮', desc: '+4 ИНТ, +3 мана/с', branch: 'mage', cost: 3, requires: ['m2'], effect: { int: 4, manaRegen: 3 } },
+  { id: 'w_str', branch: 'warrior', emoji: '💪', name: 'Сила', maxRank: 10, requires: null,
+    desc: 'Сила: +1 СИЛ за ранг. 1 СИЛ = +1 урона оружием и +10 макс. HP.',
+    effect: { str: 1 } },
+  { id: 'w_dmg', branch: 'warrior', emoji: '⚔️', name: 'Урон', maxRank: 10, requires: 'w_str',
+    desc: 'Урон: +2 к базовому урону за ранг (влияет на все атаки и скиллы).',
+    effect: { flatDamage: 2 } },
+  { id: 'w_hp', branch: 'warrior', emoji: '❤️', name: 'Здоровье', maxRank: 10, requires: 'w_dmg',
+    desc: 'Здоровье: +20 макс. HP за ранг.',
+    effect: { flatMaxHp: 20 } },
+
+  { id: 'r_agi', branch: 'rogue', emoji: '🏃', name: 'Ловкость', maxRank: 10, requires: null,
+    desc: 'Ловкость: +1 ЛОВ за ранг. 1 ЛОВ = +0.02 атак/с и +1 урона оружием.',
+    effect: { agi: 1 } },
+  { id: 'r_speed', branch: 'rogue', emoji: '⚡', name: 'Скорость', maxRank: 10, requires: 'r_agi',
+    desc: 'Скорость атаки: +3% за ранг.',
+    effect: { attackSpeed: 0.03 } },
+  { id: 'r_crit', branch: 'rogue', emoji: '💥', name: 'Крит шанс', maxRank: 10, requires: 'r_speed',
+    desc: 'Крит шанс: +2% за ранг (базовый 5%).',
+    effect: { critChance: 0.02 } },
+
+  { id: 'm_int', branch: 'mage', emoji: '🧠', name: 'Интеллект', maxRank: 10, requires: null,
+    desc: 'Интеллект: +1 ИНТ за ранг. 1 ИНТ = +2% крит. урона и +1 урона оружием.',
+    effect: { int: 1 } },
+  { id: 'm_regen', branch: 'mage', emoji: '💧', name: 'Мана реген', maxRank: 10, requires: 'm_int',
+    desc: 'Мана-реген: +1 маны в секунду за ранг (позволяет автоатаковать без кликов).',
+    effect: { manaRegen: 1 } },
+  { id: 'm_cost', branch: 'mage', emoji: '🔽', name: 'Мана за удар', maxRank: 10, requires: 'm_regen',
+    desc: 'Мана за удар: −5% к стоимости обычной атаки за ранг (минимум 1 мана).',
+    effect: { attackCostReducePct: 0.05 } },
 ];
 
 const TUNING = {
@@ -77,7 +97,7 @@ const state = {
   lastTickTime: 0,
   inventory: [],
   gold: 0,
-  unlockedNodes: [],
+  nodeRanks: {},
 };
 
 function newPlayer() {
@@ -91,7 +111,10 @@ function newPlayer() {
     clickBuff: 0,
     str: 0, agi: 0, int: 0,
     statPoints: 0,
-    bonuses: { flatDamage: 0, critChance: 0, critDamage: 0, attackSpeed: 0, manaRegen: 0, maxMana: 0 },
+    bonuses: {
+      flatDamage: 0, critChance: 0, critDamage: 0, attackSpeed: 0,
+      manaRegen: 0, maxMana: 0, attackCostReducePct: 0,
+    },
   };
 }
 
@@ -126,12 +149,12 @@ function resetGame() {
   state.dummyAttackTimer = 0;
   state.gold = 0;
   state.inventory = [];
-  state.unlockedNodes = ['start'];
+  state.nodeRanks = {};
   initWeapon('sword');
   renderAll();
 }
 
-// ===== Расчёт статов =====
+// ===== Статы =====
 function getDamage() {
   const p = state.player;
   let bonus = p.bonuses.flatDamage;
@@ -146,6 +169,14 @@ function getCritDamage() { return state.player.baseCritDamage + state.player.int
 function getMaxHp() { return state.player.baseMaxHp + state.player.str * 10; }
 function getMaxMana() { return state.player.baseMaxMana + state.player.bonuses.maxMana; }
 function getManaRegen() { return state.player.baseManaRegen + state.player.bonuses.manaRegen; }
+
+function getSkillCost(skill) {
+  if (skill.isBasic) {
+    const reduce = Math.min(0.9, state.player.bonuses.attackCostReducePct || 0);
+    return Math.max(1, Math.round(skill.manaCost * (1 - reduce)));
+  }
+  return skill.manaCost;
+}
 
 // ===== Тик =====
 function tick(now) {
@@ -182,9 +213,12 @@ function tick(now) {
   if (state.attackTimer <= 0) {
     state.attackTimer = 1 / getAttackSpeed();
     const basic = state.skills[0];
-    if (basic && p.mana >= basic.manaCost) {
-      p.mana -= basic.manaCost;
-      dealDamage(basic.multiplier, null);
+    if (basic) {
+      const cost = getSkillCost(basic);
+      if (p.mana >= cost) {
+        p.mana -= cost;
+        dealDamage(basic.multiplier, null);
+      }
     }
   }
 
@@ -256,9 +290,8 @@ function checkLevelUp() {
     leveled = true;
   }
   if (leveled) {
-    updateStatPoints();
-    renderSkills();
     renderTree();
+    renderSkills();
   }
 }
 
@@ -311,8 +344,9 @@ function manualCast(idx) {
   if (state.dead || state.meditating) return;
   const s = state.skills[idx];
   const p = state.player;
-  if (p.mana < s.manaCost) return;
-  p.mana -= s.manaCost;
+  const cost = getSkillCost(s);
+  if (p.mana < cost) return;
+  p.mana -= cost;
   if (s.cooldown > 0) s.cooldownRemaining = s.cooldown;
   dealDamage(s.multiplier, s);
 }
@@ -336,31 +370,42 @@ function switchDummy(delta) {
 }
 
 // ===== Дерево =====
-function canUnlock(node) {
-  if (state.unlockedNodes.includes(node.id)) return false;
-  if (!node.requires.every(r => state.unlockedNodes.includes(r))) return false;
-  if (state.player.statPoints < node.cost) return false;
+function canRankUp(node) {
+  const currentRank = state.nodeRanks[node.id] || 0;
+  if (currentRank >= node.maxRank) return false;
+  if (state.player.statPoints < 1) return false;
+  if (node.requires) {
+    const prevNode = TREE.find(n => n.id === node.requires);
+    const prevRank = state.nodeRanks[node.requires] || 0;
+    if (prevRank < prevNode.maxRank) return false;
+  }
   return true;
 }
 
-function unlockNode(nodeId) {
-  const node = TREE.find(n => n.id === nodeId);
-  if (!node || !canUnlock(node)) return;
+function applyEffect(eff) {
   const p = state.player;
-  p.statPoints -= node.cost;
-  state.unlockedNodes.push(node.id);
-  const eff = node.effect || {};
   if (eff.str) p.str += eff.str;
   if (eff.agi) p.agi += eff.agi;
   if (eff.int) p.int += eff.int;
-  if (eff.maxHp) { p.baseMaxHp += eff.maxHp; p.hp += eff.maxHp; }
-  if (eff.maxMana) p.bonuses.maxMana += eff.maxMana;
+  if (eff.flatDamage) p.bonuses.flatDamage += eff.flatDamage;
+  if (eff.critChance) p.bonuses.critChance += eff.critChance;
   if (eff.critDamage) p.bonuses.critDamage += eff.critDamage;
+  if (eff.attackSpeed) p.bonuses.attackSpeed += eff.attackSpeed;
   if (eff.manaRegen) p.bonuses.manaRegen += eff.manaRegen;
-  log(`🌟 Открыт узел: ${node.name}`, 'level');
+  if (eff.maxMana) p.bonuses.maxMana += eff.maxMana;
+  if (eff.attackCostReducePct) p.bonuses.attackCostReducePct += eff.attackCostReducePct;
+  if (eff.flatMaxHp) { p.baseMaxHp += eff.flatMaxHp; p.hp += eff.flatMaxHp; }
+}
+
+function rankUpNode(nodeId) {
+  const node = TREE.find(n => n.id === nodeId);
+  if (!node || !canRankUp(node)) return;
+  state.player.statPoints--;
+  state.nodeRanks[nodeId] = (state.nodeRanks[nodeId] || 0) + 1;
+  applyEffect(node.effect || {});
+  log(`🌟 ${node.name} → ${state.nodeRanks[nodeId]}/${node.maxRank}`, 'level');
   renderTree();
   renderSkills();
-  updateStatPoints();
   updateUI();
 }
 
@@ -370,7 +415,6 @@ function renderAll() {
   renderSkills();
   renderInventory();
   renderTree();
-  updateStatPoints();
   updateUI();
 }
 
@@ -408,14 +452,15 @@ function renderSkills() {
   container.innerHTML = '';
   state.skills.forEach((s, i) => {
     const dmg = Math.round(getDamage() * s.multiplier);
+    const cost = getSkillCost(s);
     const div = document.createElement('div');
     div.className = 'skill-item' + (s.isBasic ? ' basic' : '');
     div.innerHTML = `
-      <input type="checkbox" ${s.enabled ? 'checked' : ''} ${s.isBasic ? 'disabled title="Обычная атака всегда включена"' : ''} data-idx="${i}">
+      <input type="checkbox" ${s.enabled ? 'checked' : ''} ${s.isBasic ? 'disabled' : ''} data-idx="${i}">
       <span class="skill-emoji">${s.emoji}</span>
       <div class="skill-info">
         <div class="skill-name">${s.name}</div>
-        <div class="skill-meta"><span class="skill-damage">${dmg}⚔️</span><span class="skill-cost">${s.manaCost}💧</span></div>
+        <div class="skill-meta"><span class="skill-damage">${dmg}⚔️</span><span class="skill-cost">${cost}💧</span></div>
       </div>
       <button class="skill-cast" data-idx="${i}">▶</button>
     `;
@@ -448,47 +493,44 @@ function renderInventory() {
 }
 
 function renderTree() {
-  const rootEl = document.getElementById('treeRoot');
-  const branchesEl = document.getElementById('treeBranches');
-  const pointsEl = document.getElementById('treePoints');
-  pointsEl.textContent = `Очков: ${state.player.statPoints}`;
+  const container = document.getElementById('treeBranches');
+  document.getElementById('treePoints').textContent = `⭐ Очков: ${state.player.statPoints}`;
+  container.innerHTML = '';
 
-  const makeNode = (node) => {
-    const unlocked = state.unlockedNodes.includes(node.id);
-    const available = !unlocked && canUnlock(node);
-    const locked = !unlocked && !available;
-    const el = document.createElement('div');
-    el.className = 'tree-node ' + (unlocked ? 'unlocked' : available ? 'available' : 'locked');
-    el.innerHTML = node.emoji;
-    el.title = `${node.name}\n${node.desc}\n${node.cost > 0 ? `Стоимость: ${node.cost}` : 'Бесплатно'}`;
-    if (!unlocked && node.cost > 0) {
-      const badge = document.createElement('span');
-      badge.className = 'cost-badge';
-      badge.textContent = node.cost;
-      el.appendChild(badge);
-    }
-    if (available) el.addEventListener('click', () => unlockNode(node.id));
-    return el;
-  };
+  const branchNames = { warrior: '⚔️ Воин', rogue: '🏃 Разбойник', mage: '🔮 Маг' };
 
-  rootEl.innerHTML = '';
-  rootEl.appendChild(makeNode(TREE.find(n => n.id === 'start')));
-  branchesEl.innerHTML = '';
   ['warrior', 'rogue', 'mage'].forEach(branch => {
     const col = document.createElement('div');
     col.className = 'tree-branch';
-    TREE.filter(n => n.branch === branch).forEach(n => col.appendChild(makeNode(n)));
-    branchesEl.appendChild(col);
-  });
-}
+    const title = document.createElement('div');
+    title.className = 'branch-title';
+    title.textContent = branchNames[branch];
+    col.appendChild(title);
 
-function updateStatPoints() {
-  const box = document.getElementById('statPoints');
-  if (state.player.statPoints > 0) {
-    box.style.display = 'block';
-    document.getElementById('spoints').textContent = state.player.statPoints;
-  } else {
-    box.style.display = 'none';
+    TREE.filter(n => n.branch === branch).forEach(n => {
+      const rank = state.nodeRanks[n.id] || 0;
+      const maxed = rank >= n.maxRank;
+      const available = !maxed && canRankUp(n);
+      const locked = !available && !maxed;
+
+      const el = document.createElement('div');
+      el.className = 'tree-node ' + (maxed ? 'maxed' : available ? 'available' : 'locked');
+      el.title = n.desc;
+      el.innerHTML = `
+        <div class="node-emoji">${n.emoji}</div>
+        <div class="node-name">${n.name}</div>
+        <div class="node-rank">${rank}/${n.maxRank}</div>
+      `;
+      if (available) el.addEventListener('click', () => rankUpNode(n.id));
+      col.appendChild(el);
+    });
+
+    container.appendChild(col);
+  });
+
+  const legend = document.getElementById('treeLegend');
+  if (legend) {
+    legend.innerHTML = TREE.map(n => `<div><strong>${n.emoji} ${n.name}</strong> — ${n.desc}</div>`).join('');
   }
 }
 

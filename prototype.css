@@ -355,9 +355,32 @@ h3 {
   margin-bottom: 12px;
 }
 
-.tree-root {
+.branch-title {
   text-align: center;
-  margin-bottom: 10px;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.tree-legend {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.tree-legend strong {
+  color: var(--text);
 }
 
 .tree-container {
@@ -374,25 +397,55 @@ h3 {
 }
 
 .tree-node {
-  width: 40px;
-  height: 40px;
+  width: 100%;
+  min-height: 54px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
+  padding: 6px 2px;
+  border-radius: 8px;
   background: #0a0a15;
   border: 2px solid var(--border);
-  font-size: 1.15rem;
   cursor: pointer;
   transition: all 0.2s;
   position: relative;
   user-select: none;
+  gap: 2px;
 }
 
-.tree-node.unlocked {
-  background: linear-gradient(135deg, var(--success), #059669);
+.node-emoji {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.node-name {
+  font-size: 0.65rem;
+  color: var(--text);
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.1;
+}
+
+.node-rank {
+  font-size: 0.65rem;
+  color: var(--text-dim);
+  font-weight: 700;
+}
+
+.tree-node.maxed .node-rank {
+  color: var(--success);
+}
+
+.tree-node.available .node-rank {
+  color: var(--accent);
+}
+
+.tree-node.maxed {
+  background: linear-gradient(135deg, rgba(16,185,129,0.25), rgba(5,150,105,0.15));
   border-color: var(--success);
-  box-shadow: 0 0 6px var(--success);
+  box-shadow: 0 0 8px rgba(16,185,129,0.5);
+  cursor: default;
 }
 
 .tree-node.available {
@@ -406,26 +459,12 @@ h3 {
   cursor: not-allowed;
 }
 
-.tree-node:hover:not(.locked):not(.unlocked) {
-  transform: scale(1.15);
+.tree-node:hover:not(.locked):not(.maxed) {
+  transform: scale(1.05);
+  border-color: var(--accent);
 }
 
-.tree-node .cost-badge {
-  position: absolute;
-  bottom: -6px;
-  right: -6px;
-  background: var(--accent);
-  color: var(--bg-dark);
-  font-size: 0.6rem;
-  font-weight: 800;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+
 
 .tree-branch .tree-node:not(:last-child)::after {
   content: '';
@@ -439,7 +478,7 @@ h3 {
   z-index: -1;
 }
 
-.tree-branch .tree-node.unlocked:not(:last-child)::after {
+.tree-branch .tree-node.maxed:not(:last-child)::after {
   background: var(--success);
 }
 
