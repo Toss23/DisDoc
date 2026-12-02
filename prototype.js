@@ -2,7 +2,7 @@
 const WEAPONS = {
   sword: {
     name: 'Меч', emoji: '⚔️',
-    attackCost: 3, manaRegen: 3, damage: 10, attackSpeed: 1.0, maxMana: 100,
+    attackCost: 3, manaRegen: 0, damage: 10, attackSpeed: 1.0, maxMana: 100,
     skills: [
       { id: 'basic', name: 'Обычная атака', emoji: '⚔️', manaCost: 3, cooldown: 0, multiplier: 1, isBasic: true },
       { id: 'slash', name: 'Раскол', emoji: '💥', manaCost: 15, cooldown: 3.5, multiplier: 3 },
@@ -11,7 +11,7 @@ const WEAPONS = {
   },
   spear: {
     name: 'Копьё', emoji: '🗡️',
-    attackCost: 5, manaRegen: 5, damage: 14, attackSpeed: 0.9, maxMana: 100,
+    attackCost: 5, manaRegen: 0, damage: 14, attackSpeed: 0.9, maxMana: 100,
     skills: [
       { id: 'basic', name: 'Укол', emoji: '🗡️', manaCost: 5, cooldown: 0, multiplier: 1, isBasic: true },
       { id: 'pierce', name: 'Пронзание', emoji: '⚡', manaCost: 18, cooldown: 3.5, multiplier: 3.5 },
@@ -19,7 +19,7 @@ const WEAPONS = {
   },
   bow: {
     name: 'Лук', emoji: '🏹',
-    attackCost: 2, manaRegen: 3, damage: 6, attackSpeed: 1.5, maxMana: 100,
+    attackCost: 2, manaRegen: 0, damage: 6, attackSpeed: 1.5, maxMana: 100,
     skills: [
       { id: 'basic', name: 'Выстрел', emoji: '🏹', manaCost: 2, cooldown: 0, multiplier: 1, isBasic: true },
       { id: 'volley', name: 'Залп', emoji: '🎯', manaCost: 12, cooldown: 3, multiplier: 2.5 },
@@ -36,14 +36,26 @@ const WEAPONS = {
   },
 };
 
+const TREE = [
+  { id: 'start', name: 'Начало', emoji: '🌟', desc: 'Корень дерева', branch: null, cost: 0, requires: [] },
+  { id: 'w1', name: 'Сила I', emoji: '⚔️', desc: '+1 СИЛ', branch: 'warrior', cost: 1, requires: ['start'], effect: { str: 1 } },
+  { id: 'w2', name: 'Сила II', emoji: '⚔️', desc: '+2 СИЛ', branch: 'warrior', cost: 2, requires: ['w1'], effect: { str: 2 } },
+  { id: 'w3', name: 'Чемпион', emoji: '👑', desc: '+4 СИЛ, +100 HP', branch: 'warrior', cost: 3, requires: ['w2'], effect: { str: 4, maxHp: 100 } },
+  { id: 'r1', name: 'Ловкость I', emoji: '🏃', desc: '+1 ЛОВ', branch: 'rogue', cost: 1, requires: ['start'], effect: { agi: 1 } },
+  { id: 'r2', name: 'Ловкость II', emoji: '🏃', desc: '+2 ЛОВ', branch: 'rogue', cost: 2, requires: ['r1'], effect: { agi: 2 } },
+  { id: 'r3', name: 'Тень', emoji: '🌙', desc: '+4 ЛОВ, +15% крит. урон', branch: 'rogue', cost: 3, requires: ['r2'], effect: { agi: 4, critDamage: 0.15 } },
+  { id: 'm1', name: 'Интеллект I', emoji: '🧠', desc: '+1 ИНТ', branch: 'mage', cost: 1, requires: ['start'], effect: { int: 1 } },
+  { id: 'm2', name: 'Интеллект II', emoji: '🧠', desc: '+2 ИНТ', branch: 'mage', cost: 2, requires: ['m1'], effect: { int: 2 } },
+  { id: 'm3', name: 'Архимаг', emoji: '🔮', desc: '+4 ИНТ, +3 мана/с', branch: 'mage', cost: 3, requires: ['m2'], effect: { int: 4, manaRegen: 3 } },
+];
+
 const TUNING = {
   clickBuffPerClick: 0.01,
   clickBuffMax: 0.20,
-  clickBuffDecayPerHit: 0.02, // прототип использует 2% (как в дизайне). Уменьши для более щадящего режима
+  clickBuffDecayPerHit: 0.02,
   xpBase: 100,
   xpExponent: 1.5,
-  dummyBaseHp: 100,
-  dummyHpMultiplier: 2,
+  dummyHp: 1000000,
   dummyMaxLevel: 10,
   deathXpLoss30: 0.10,
   deathXpLoss50: 0.20,
@@ -65,30 +77,30 @@ const state = {
   lastTickTime: 0,
   inventory: [],
   gold: 0,
+  unlockedNodes: [],
 };
 
-// ===== Инициализация =====
 function newPlayer() {
   return {
     level: 1, xp: 0, xpNeeded: TUNING.xpBase,
-    hp: 100, maxHp: 100,
-    mana: 50, maxMana: 100,
-    manaRegen: 3, manaPerClick: 5,
+    hp: 100, baseMaxHp: 100,
+    mana: 50, baseMaxMana: 100,
+    baseManaRegen: 0, manaPerClick: 5,
     baseDamage: 10, baseAttackSpeed: 1,
-    critChance: 0.05, critDamage: 1.5,
+    baseCritChance: 0.05, baseCritDamage: 1.5,
     clickBuff: 0,
     str: 0, agi: 0, int: 0,
     statPoints: 0,
+    bonuses: { flatDamage: 0, critChance: 0, critDamage: 0, attackSpeed: 0, manaRegen: 0, maxMana: 0 },
   };
 }
 
 function newDummy(level) {
-  const hp = TUNING.dummyBaseHp * Math.pow(TUNING.dummyHpMultiplier, level - 1);
-  const damage = level === 1 ? 0 : (level - 1) * 3;
   return {
-    level, hp, maxHp: hp, damage,
-    xpReward: 30 * level,
-    goldReward: 5 * level,
+    level,
+    hp: TUNING.dummyHp,
+    maxHp: TUNING.dummyHp,
+    damage: level === 1 ? 0 : (level - 1) * 3,
   };
 }
 
@@ -96,11 +108,11 @@ function initWeapon(weaponId) {
   state.weapon = weaponId;
   const w = WEAPONS[weaponId];
   const p = state.player;
-  p.manaRegen = w.manaRegen;
+  p.baseManaRegen = w.manaRegen;
   p.baseDamage = w.damage;
   p.baseAttackSpeed = w.attackSpeed;
-  p.maxMana = w.maxMana;
-  p.mana = Math.min(p.mana, p.maxMana);
+  p.baseMaxMana = w.maxMana;
+  p.mana = Math.min(p.mana, getMaxMana());
   state.skills = w.skills.map(s => ({ ...s, enabled: true, cooldownRemaining: 0 }));
 }
 
@@ -114,17 +126,28 @@ function resetGame() {
   state.dummyAttackTimer = 0;
   state.gold = 0;
   state.inventory = [];
+  state.unlockedNodes = ['start'];
   initWeapon('sword');
   renderAll();
 }
 
 // ===== Расчёт статов =====
-function getDamage() { return state.player.baseDamage + state.player.str; }
-function getAttackSpeed() { return state.player.baseAttackSpeed + state.player.agi * 0.02; }
-function getCritChance() { return state.player.critChance; }
-function getCritDamage() { return state.player.critDamage + state.player.int * 0.02; }
+function getDamage() {
+  const p = state.player;
+  let bonus = p.bonuses.flatDamage;
+  if (state.weapon === 'sword' || state.weapon === 'spear') bonus += p.str;
+  if (state.weapon === 'spear' || state.weapon === 'bow') bonus += p.agi;
+  if (state.weapon === 'staff') bonus += p.int;
+  return p.baseDamage + bonus;
+}
+function getAttackSpeed() { return state.player.baseAttackSpeed + state.player.agi * 0.02 + state.player.bonuses.attackSpeed; }
+function getCritChance() { return state.player.baseCritChance + state.player.bonuses.critChance; }
+function getCritDamage() { return state.player.baseCritDamage + state.player.int * 0.02 + state.player.bonuses.critDamage; }
+function getMaxHp() { return state.player.baseMaxHp + state.player.str * 10; }
+function getMaxMana() { return state.player.baseMaxMana + state.player.bonuses.maxMana; }
+function getManaRegen() { return state.player.baseManaRegen + state.player.bonuses.manaRegen; }
 
-// ===== Игровой цикл =====
+// ===== Тик =====
 function tick(now) {
   const dt = state.lastTickTime ? (now - state.lastTickTime) / 1000 : 0;
   state.lastTickTime = now;
@@ -133,11 +156,11 @@ function tick(now) {
     const total = state.meditationEndTime - state.meditationStartTime;
     const elapsed = now - state.meditationStartTime;
     const ratio = Math.min(1, elapsed / total);
-    state.player.hp = Math.round(state.player.maxHp * ratio);
+    state.player.hp = Math.round(getMaxHp() * ratio);
     if (now >= state.meditationEndTime) {
       state.meditating = false;
       state.dead = false;
-      state.player.hp = state.player.maxHp;
+      state.player.hp = getMaxHp();
       state.dummy = newDummy(state.dummyLevel);
       state.attackTimer = 0;
       state.dummyAttackTimer = 0;
@@ -153,7 +176,7 @@ function tick(now) {
   const p = state.player;
   const d = state.dummy;
 
-  p.mana = Math.min(p.maxMana, p.mana + p.manaRegen * dt);
+  p.mana = Math.min(getMaxMana(), p.mana + getManaRegen() * dt);
 
   state.attackTimer -= dt;
   if (state.attackTimer <= 0) {
@@ -193,14 +216,16 @@ function tick(now) {
 function dealDamage(multiplier, skill) {
   const p = state.player;
   const d = state.dummy;
-  if (d.hp <= 0) return;
 
   let dmg = getDamage() * multiplier * (1 + p.clickBuff);
   const isCrit = Math.random() < getCritChance();
   if (isCrit) dmg *= getCritDamage();
 
-  d.hp -= dmg;
+  d.hp = Math.max(0, d.hp - dmg);
   p.clickBuff = Math.max(0, p.clickBuff - TUNING.clickBuffDecayPerHit);
+
+  p.xp += dmg;
+  state.gold += Math.round(dmg);
 
   showDamageNumber(dmg, isCrit);
   hitDummy();
@@ -208,20 +233,12 @@ function dealDamage(multiplier, skill) {
   const prefix = skill ? `${skill.emoji} ${skill.name}` : '⚔️ Удар';
   log(`${prefix}: ${Math.round(dmg)}${isCrit ? ' КРИТ!' : ''}`, isCrit ? 'crit' : (skill ? 'skill' : 'hit'));
 
-  if (d.hp <= 0) killDummy();
-}
-
-function killDummy() {
-  const p = state.player;
-  const d = state.dummy;
-  p.xp += d.xpReward;
-  state.gold += d.goldReward;
-  log(`✓ Манекен убит: +${d.xpReward} XP, +${d.goldReward}💰`, 'reward');
-
-  if (Math.random() < 0.3) rollLoot();
   checkLevelUp();
-  state.dummy = newDummy(state.dummyLevel);
-  updateUI();
+
+  if (d.hp <= 0) {
+    log(`💥 Манекен разрушен — новый ур. ${d.level}`, 'reward');
+    state.dummy = newDummy(d.level);
+  }
 }
 
 function checkLevelUp() {
@@ -232,12 +249,17 @@ function checkLevelUp() {
     p.level++;
     p.statPoints++;
     p.xpNeeded = Math.floor(TUNING.xpBase * Math.pow(p.level, TUNING.xpExponent));
-    p.maxHp += 10;
-    p.hp = p.maxHp;
+    p.baseMaxHp += 10;
+    p.hp = getMaxHp();
     log(`⭐ Уровень ${p.level}! +1 очко`, 'level');
+    rollLoot();
     leveled = true;
   }
-  if (leveled) updateStatPoints();
+  if (leveled) {
+    updateStatPoints();
+    renderSkills();
+    renderTree();
+  }
 }
 
 function rollLoot() {
@@ -250,10 +272,7 @@ function rollLoot() {
   ];
   const roll = Math.random();
   let acc = 0, picked = rarities[0];
-  for (const r of rarities) {
-    acc += r.chance;
-    if (roll < acc) { picked = r; break; }
-  }
+  for (const r of rarities) { acc += r.chance; if (roll < acc) { picked = r; break; } }
   state.inventory.push({ ...picked });
   if (state.inventory.length > 20) state.inventory.shift();
   log(`${picked.emoji} Дроп: ${picked.name}`, 'loot');
@@ -269,7 +288,6 @@ function onDeath() {
   const xpLost = Math.floor(p.xpNeeded * lossRatio);
   p.xp = Math.max(0, p.xp - xpLost);
   p.hp = 0;
-
   const duration = 20 + 10 * p.level;
   state.meditating = true;
   state.meditationStartTime = performance.now();
@@ -281,7 +299,7 @@ function onDeath() {
 function clickAction() {
   if (state.dead || state.meditating) return;
   const p = state.player;
-  p.mana = Math.min(p.maxMana, p.mana + p.manaPerClick);
+  p.mana = Math.min(getMaxMana(), p.mana + p.manaPerClick);
   p.clickBuff = Math.min(TUNING.clickBuffMax, p.clickBuff + TUNING.clickBuffPerClick);
   const btn = document.getElementById('clickBtn');
   btn.classList.add('active');
@@ -297,16 +315,6 @@ function manualCast(idx) {
   p.mana -= s.manaCost;
   if (s.cooldown > 0) s.cooldownRemaining = s.cooldown;
   dealDamage(s.multiplier, s);
-}
-
-function allocateStat(stat) {
-  const p = state.player;
-  if (p.statPoints <= 0) return;
-  p[stat]++;
-  p.statPoints--;
-  if (stat === 'str') { p.maxHp += 10; p.hp += 10; }
-  updateStatPoints();
-  updateUI();
 }
 
 function switchWeapon(weaponId) {
@@ -327,41 +335,71 @@ function switchDummy(delta) {
   updateUI();
 }
 
+// ===== Дерево =====
+function canUnlock(node) {
+  if (state.unlockedNodes.includes(node.id)) return false;
+  if (!node.requires.every(r => state.unlockedNodes.includes(r))) return false;
+  if (state.player.statPoints < node.cost) return false;
+  return true;
+}
+
+function unlockNode(nodeId) {
+  const node = TREE.find(n => n.id === nodeId);
+  if (!node || !canUnlock(node)) return;
+  const p = state.player;
+  p.statPoints -= node.cost;
+  state.unlockedNodes.push(node.id);
+  const eff = node.effect || {};
+  if (eff.str) p.str += eff.str;
+  if (eff.agi) p.agi += eff.agi;
+  if (eff.int) p.int += eff.int;
+  if (eff.maxHp) { p.baseMaxHp += eff.maxHp; p.hp += eff.maxHp; }
+  if (eff.maxMana) p.bonuses.maxMana += eff.maxMana;
+  if (eff.critDamage) p.bonuses.critDamage += eff.critDamage;
+  if (eff.manaRegen) p.bonuses.manaRegen += eff.manaRegen;
+  log(`🌟 Открыт узел: ${node.name}`, 'level');
+  renderTree();
+  renderSkills();
+  updateStatPoints();
+  updateUI();
+}
+
 // ===== Рендер =====
 function renderAll() {
   renderWeaponList();
   renderSkills();
   renderInventory();
+  renderTree();
   updateStatPoints();
   updateUI();
 }
 
+function fmt(n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+
 function updateUI() {
   const p = state.player;
   const d = state.dummy;
-
   document.getElementById('level').textContent = p.level;
-  document.getElementById('hpFill').style.width = Math.max(0, p.hp / p.maxHp * 100) + '%';
-  document.getElementById('hpText').textContent = `${Math.max(0, Math.round(p.hp))} / ${p.maxHp}`;
-  document.getElementById('manaFill').style.width = (p.mana / p.maxMana * 100) + '%';
-  document.getElementById('manaText').textContent = `${Math.round(p.mana)} / ${p.maxMana}`;
+  document.getElementById('hpFill').style.width = Math.max(0, p.hp / getMaxHp() * 100) + '%';
+  document.getElementById('hpText').textContent = `${Math.max(0, Math.round(p.hp))} / ${getMaxHp()}`;
+  document.getElementById('manaFill').style.width = (p.mana / getMaxMana() * 100) + '%';
+  document.getElementById('manaText').textContent = `${Math.round(p.mana)} / ${getMaxMana()}`;
   document.getElementById('xpFill').style.width = (p.xp / p.xpNeeded * 100) + '%';
-  document.getElementById('xpText').textContent = `${Math.round(p.xp)} / ${p.xpNeeded}`;
-
+  document.getElementById('xpText').textContent = `${fmt(p.xp)} / ${fmt(p.xpNeeded)}`;
   document.getElementById('damage').textContent = Math.round(getDamage());
   document.getElementById('attackSpeed').textContent = getAttackSpeed().toFixed(2);
   document.getElementById('critChance').textContent = Math.round(getCritChance() * 100) + '%';
   document.getElementById('critDamage').textContent = Math.round(getCritDamage() * 100) + '%';
-  document.getElementById('manaRegen').textContent = p.manaRegen;
+  document.getElementById('manaRegen').textContent = getManaRegen();
   document.getElementById('manaPerClick').textContent = p.manaPerClick;
-
+  document.getElementById('statStr').textContent = p.str;
+  document.getElementById('statAgi').textContent = p.agi;
+  document.getElementById('statInt').textContent = p.int;
   document.getElementById('clickBuff').textContent = '+' + Math.round(p.clickBuff * 100) + '%';
   document.getElementById('clickBuffFill').style.width = (p.clickBuff / TUNING.clickBuffMax * 100) + '%';
-
   document.getElementById('dummyLevel').textContent = d.level;
   document.getElementById('dummyHpFill').style.width = Math.max(0, d.hp / d.maxHp * 100) + '%';
-  document.getElementById('dummyHpText').textContent = `${Math.max(0, Math.round(d.hp))} / ${d.maxHp}`;
-
+  document.getElementById('dummyHpText').textContent = `${fmt(Math.max(0, d.hp))} / ${fmt(d.maxHp)}`;
   document.getElementById('gold').textContent = state.gold;
 }
 
@@ -369,21 +407,22 @@ function renderSkills() {
   const container = document.getElementById('skillList');
   container.innerHTML = '';
   state.skills.forEach((s, i) => {
+    const dmg = Math.round(getDamage() * s.multiplier);
     const div = document.createElement('div');
     div.className = 'skill-item' + (s.isBasic ? ' basic' : '');
     div.innerHTML = `
       <input type="checkbox" ${s.enabled ? 'checked' : ''} ${s.isBasic ? 'disabled title="Обычная атака всегда включена"' : ''} data-idx="${i}">
       <span class="skill-emoji">${s.emoji}</span>
-      <span class="skill-name">${s.name}</span>
-      <span class="skill-cost">${s.manaCost}💧</span>
+      <div class="skill-info">
+        <div class="skill-name">${s.name}</div>
+        <div class="skill-meta"><span class="skill-damage">${dmg}⚔️</span><span class="skill-cost">${s.manaCost}💧</span></div>
+      </div>
       <button class="skill-cast" data-idx="${i}">▶</button>
     `;
     container.appendChild(div);
   });
   container.querySelectorAll('input[type=checkbox]').forEach(cb => {
-    cb.addEventListener('change', e => {
-      state.skills[parseInt(e.target.dataset.idx)].enabled = e.target.checked;
-    });
+    cb.addEventListener('change', e => { state.skills[parseInt(e.target.dataset.idx)].enabled = e.target.checked; });
   });
   container.querySelectorAll('.skill-cast').forEach(btn => {
     btn.addEventListener('click', e => manualCast(parseInt(e.target.dataset.idx)));
@@ -404,21 +443,50 @@ function renderWeaponList() {
 
 function renderInventory() {
   const container = document.getElementById('inventory');
-  if (state.inventory.length === 0) {
-    container.innerHTML = '<em>Пусто</em>';
-    return;
-  }
-  container.innerHTML = state.inventory.map(item =>
-    `<div style="color:${item.color}">${item.emoji} ${item.name}</div>`
-  ).join('');
+  if (state.inventory.length === 0) { container.innerHTML = '<em>Пусто</em>'; return; }
+  container.innerHTML = state.inventory.map(item => `<div style="color:${item.color}">${item.emoji} ${item.name}</div>`).join('');
+}
+
+function renderTree() {
+  const rootEl = document.getElementById('treeRoot');
+  const branchesEl = document.getElementById('treeBranches');
+  const pointsEl = document.getElementById('treePoints');
+  pointsEl.textContent = `Очков: ${state.player.statPoints}`;
+
+  const makeNode = (node) => {
+    const unlocked = state.unlockedNodes.includes(node.id);
+    const available = !unlocked && canUnlock(node);
+    const locked = !unlocked && !available;
+    const el = document.createElement('div');
+    el.className = 'tree-node ' + (unlocked ? 'unlocked' : available ? 'available' : 'locked');
+    el.innerHTML = node.emoji;
+    el.title = `${node.name}\n${node.desc}\n${node.cost > 0 ? `Стоимость: ${node.cost}` : 'Бесплатно'}`;
+    if (!unlocked && node.cost > 0) {
+      const badge = document.createElement('span');
+      badge.className = 'cost-badge';
+      badge.textContent = node.cost;
+      el.appendChild(badge);
+    }
+    if (available) el.addEventListener('click', () => unlockNode(node.id));
+    return el;
+  };
+
+  rootEl.innerHTML = '';
+  rootEl.appendChild(makeNode(TREE.find(n => n.id === 'start')));
+  branchesEl.innerHTML = '';
+  ['warrior', 'rogue', 'mage'].forEach(branch => {
+    const col = document.createElement('div');
+    col.className = 'tree-branch';
+    TREE.filter(n => n.branch === branch).forEach(n => col.appendChild(makeNode(n)));
+    branchesEl.appendChild(col);
+  });
 }
 
 function updateStatPoints() {
   const box = document.getElementById('statPoints');
-  const p = state.player;
-  if (p.statPoints > 0) {
+  if (state.player.statPoints > 0) {
     box.style.display = 'block';
-    document.getElementById('spoints').textContent = p.statPoints;
+    document.getElementById('spoints').textContent = state.player.statPoints;
   } else {
     box.style.display = 'none';
   }
@@ -452,26 +520,18 @@ function hitDummy() {
 // ===== Старт =====
 function init() {
   resetGame();
-
-  document.querySelectorAll('[data-stat]').forEach(btn => {
-    btn.addEventListener('click', () => allocateStat(btn.dataset.stat));
-  });
-
   document.getElementById('clickBtn').addEventListener('click', clickAction);
   document.getElementById('prevDummy').addEventListener('click', () => switchDummy(-1));
   document.getElementById('nextDummy').addEventListener('click', () => switchDummy(1));
-
   document.getElementById('resetBtn').addEventListener('click', () => {
     if (confirm('Сбросить прогресс?')) { logs.length = 0; resetGame(); }
   });
-
   document.addEventListener('keydown', e => {
     if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON') {
       e.preventDefault();
       clickAction();
     }
   });
-
   requestAnimationFrame(tick);
 }
 

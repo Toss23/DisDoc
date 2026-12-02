@@ -30,8 +30,11 @@
       <div>⚡ Атака: <span id="attackSpeed">1.0</span>/с</div>
       <div>💥 Крит: <span id="critChance">5%</span></div>
       <div>💥 Крит. урон: <span id="critDamage">150%</span></div>
-      <div>💧 Реген: <span id="manaRegen">3</span>/с</div>
+      <div>💧 Реген: <span id="manaRegen">0</span>/с</div>
       <div>👆 Мана/клик: <span id="manaPerClick">5</span></div>
+      <div>💪 СИЛ: <span id="statStr">0</span></div>
+      <div>🏃 ЛОВ: <span id="statAgi">0</span></div>
+      <div>🧠 ИНТ: <span id="statInt">0</span></div>
     </div>
 
     <div class="click-buff-label">🔥 Клик-бафф: <span id="clickBuff">+0%</span></div>
@@ -42,10 +45,7 @@
     </button>
 
     <div class="stat-points" id="statPoints" style="display:none">
-      <div>Очки: <strong id="spoints">0</strong></div>
-      <button data-stat="str">💪 СИЛ +1</button>
-      <button data-stat="agi">🏃 ЛОВ +1</button>
-      <button data-stat="int">🧠 ИНТ +1</button>
+      <div>⭐ Очков: <strong id="spoints">0</strong> — распределите в дереве →</div>
     </div>
   </div>
 
@@ -79,6 +79,12 @@
     <div class="resource-line">💰 <span id="gold">0</span></div>
     <h2>Инвентарь</h2>
     <div class="inventory" id="inventory"><em>Пусто</em></div>
+    <div class="tree-section">
+      <h3>Дерево развития</h3>
+      <div class="tree-points" id="treePoints">Очков: 0</div>
+      <div class="tree-root" id="treeRoot"></div>
+      <div class="tree-container" id="treeBranches"></div>
+    </div>
     <button class="reset-btn" id="resetBtn">🔄 Сброс</button>
   </div>
 </div>
