@@ -497,15 +497,9 @@ function renderTree() {
   document.getElementById('treePoints').textContent = `⭐ Очков: ${state.player.statPoints}`;
   container.innerHTML = '';
 
-  const branchNames = { warrior: '⚔️ Воин', rogue: '🏃 Разбойник', mage: '🔮 Маг' };
-
   ['warrior', 'rogue', 'mage'].forEach(branch => {
     const col = document.createElement('div');
     col.className = 'tree-branch';
-    const title = document.createElement('div');
-    title.className = 'branch-title';
-    title.textContent = branchNames[branch];
-    col.appendChild(title);
 
     TREE.filter(n => n.branch === branch).forEach(n => {
       const rank = state.nodeRanks[n.id] || 0;
