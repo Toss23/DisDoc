@@ -449,6 +449,7 @@ function dealDamage(multiplier, skill) {
   hitDummy();
   const prefix = skill ? `${skill.emoji} ${skill.name}` : '⚔️ Удар';
   log(`${prefix}: ${Math.round(dmg)}${isCrit ? ' КРИТ!' : ''}`, isCrit ? 'crit' : (skill ? 'skill' : 'hit'));
+  rollLootByDamage(dmg);
   checkLevelUp();
   if (d.hp <= 0) {
     const oldLevel = d.level;
@@ -472,33 +473,38 @@ function checkLevelUp() {
     p.baseMaxHp += 10;
     p.hp = getMaxHp();
     log(`⭐ Уровень ${p.level}! +1 очко`, 'level');
-    rollLoot();
     leveled = true;
   }
   if (p.level >= TUNING.maxLevel) p.xp = Math.min(p.xp, p.xpNeeded);
   if (leveled) { renderTree(); renderSkills(); }
 }
 
-function rollLoot() {
-  const entries = Object.entries(RARITY_TIERS);
-  const totalWeight = entries.reduce((s, [, r]) => s + r.weight, 0);
-  let roll = Math.random() * totalWeight;
-  let rarityKey = 'common';
-  for (const [k, r] of entries) { roll -= r.weight; if (roll <= 0) { rarityKey = k; break; } }
+const DROP_THRESHOLDS = { common: 100, magic: 1000, mythic: 15000, legendary: 100000, artifact: 500000 };
+const DROP_ORDER = ['artifact', 'legendary', 'mythic', 'magic', 'common'];
+
+function rollLootByDamage(dmg) {
+  let chosen = null;
+  for (const rarity of DROP_ORDER) {
+    const threshold = DROP_THRESHOLDS[rarity];
+    const chance = Math.min(1, dmg / threshold);
+    if (Math.random() < chance) { chosen = rarity; break; }
+  }
+  if (!chosen) return;
+
   const types = ['sword', 'spear', 'bow', 'staff'];
   const weaponType = types[Math.floor(Math.random() * types.length)];
 
   if (state.autosell.enabled) {
     const targetTier = RARITY_TIERS[state.autosell.rarity].tier;
-    if (RARITY_TIERS[rarityKey].tier <= targetTier) {
-      const goldGain = 10 * RARITY_TIERS[rarityKey].tier;
+    if (RARITY_TIERS[chosen].tier <= targetTier) {
+      const goldGain = 10 * RARITY_TIERS[chosen].tier;
       state.gold += goldGain;
-      log(`💰 Автопродажа: ${RARITY_TIERS[rarityKey].emoji} ${WEAPONS[weaponType].name} +${goldGain}💰`, 'loot');
+      log(`💰 Автопродажа: ${RARITY_TIERS[chosen].emoji} ${WEAPONS[weaponType].name} +${goldGain}💰`, 'loot');
       return;
     }
   }
 
-  const item = createWeaponItem(weaponType, rarityKey);
+  const item = createWeaponItem(weaponType, chosen);
   state.inventory.push(item);
   if (state.inventory.length > TUNING.maxInventory) {
     const idx = state.inventory.findIndex(i => i.id !== state.equipped);
@@ -506,7 +512,7 @@ function rollLoot() {
     if (state.equipped === removed.id) { state.equipped = null; clampHp(); }
     if (removed) log(`⚠️ Инвентарь переполнен — убран предмет`, 'info');
   }
-  log(`${RARITY_TIERS[rarityKey].emoji} Дроп: ${WEAPONS[weaponType].name} (${RARITY_TIERS[rarityKey].name})`, 'loot');
+  log(`${RARITY_TIERS[chosen].emoji} Дроп: ${WEAPONS[weaponType].name} (${RARITY_TIERS[chosen].name})`, 'loot');
   renderInventory();
 }
 
