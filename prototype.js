@@ -104,7 +104,7 @@ function newPlayer() {
   return {
     level: 1, xp: 0, xpNeeded: TUNING.xpBase,
     hp: 100, baseMaxHp: 100,
-    mana: 50, baseMaxMana: 100,
+    mana: 0, baseMaxMana: 100,
     baseManaRegen: 0, manaPerClick: 5,
     baseDamage: 10, baseAttackSpeed: 1,
     baseCritChance: 0.05, baseCritDamage: 1.5,
