@@ -661,10 +661,10 @@ function updateUI() {
   document.getElementById('attackSpeed').textContent = getAttackSpeed().toFixed(2);
   document.getElementById('critChance').textContent = Math.round(getCritChance() * 100) + '%';
   document.getElementById('critDamage').textContent = Math.round(getCritDamage() * 100) + '%';
-  document.getElementById('manaRegen').textContent = getManaRegen();
+  document.getElementById('manaRegen').textContent = fmtStat(getManaRegen());
   document.getElementById('manaPerClick').textContent = p.manaPerClick;
-  document.getElementById('hpRegen').textContent = getHpRegen().toFixed(1);
-  document.getElementById('hpLeech').textContent = Math.round(getHpLeech() * 100) + '%';
+  document.getElementById('hpRegen').textContent = fmtStat(getHpRegen());
+  document.getElementById('hpLeech').textContent = fmtStat(getHpLeech() * 100) + '%';
   document.getElementById('statStr').textContent = p.str;
   document.getElementById('statAgi').textContent = p.agi;
   document.getElementById('statInt').textContent = p.int;
@@ -734,38 +734,44 @@ function renderWeaponList() {
   });
 }
 
+function fmtStat(n) {
+  const r = Math.round(n * 100) / 100;
+  if (Number.isInteger(r)) return String(r);
+  return r.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+}
+
 function formatStatValue(key, value) {
   switch (key) {
-    case 'damage': return '+' + Math.round(value) + '⚔️';
-    case 'flatMaxHp': return '+' + Math.round(value) + '❤️';
-    case 'str': return '+' + Math.round(value) + '💪';
-    case 'agi': return '+' + Math.round(value) + '🏃';
-    case 'int': return '+' + Math.round(value) + '🧠';
-    case 'critChance': return '+' + Math.round(value * 100) + '%💥';
-    case 'critDamage': return '+' + Math.round(value * 100) + '%💥';
-    case 'attackSpeed': return '+' + Math.round(value * 100) + '%⚡';
-    case 'manaRegen': return '+' + value.toFixed(1) + '💧';
-    case 'attackCostReducePct': return '−' + Math.round(value * 100) + '%🔽';
-    case 'hpRegen': return '+' + value.toFixed(1) + '❤️‍🩹';
-    case 'hpLeech': return '+' + (value * 100).toFixed(1) + '%🩸';
-    default: return '+' + value.toFixed(1);
+    case 'damage': return '+' + fmtStat(value) + '⚔️';
+    case 'flatMaxHp': return '+' + fmtStat(value) + '❤️';
+    case 'str': return '+' + fmtStat(value) + '💪';
+    case 'agi': return '+' + fmtStat(value) + '🏃';
+    case 'int': return '+' + fmtStat(value) + '🧠';
+    case 'critChance': return '+' + fmtStat(value * 100) + '%💥';
+    case 'critDamage': return '+' + fmtStat(value * 100) + '%💥';
+    case 'attackSpeed': return '+' + fmtStat(value * 100) + '%⚡';
+    case 'manaRegen': return '+' + fmtStat(value) + '💧';
+    case 'attackCostReducePct': return '−' + fmtStat(value * 100) + '%🔽';
+    case 'hpRegen': return '+' + fmtStat(value) + '❤️‍🩹';
+    case 'hpLeech': return '+' + fmtStat(value * 100) + '%🩸';
+    default: return '+' + fmtStat(value);
   }
 }
 
 function statTitle(key, value) {
   const map = {
-    damage: `Урон: ${Math.round(value)}`,
-    flatMaxHp: `HP: +${Math.round(value)}`,
-    str: `Сила: +${Math.round(value)} (каждая = +1 урон оружием и +10 HP)`,
-    agi: `Ловкость: +${Math.round(value)} (каждая = +0.02 атак/с и +1 урон оружием)`,
-    int: `Интеллект: +${Math.round(value)} (каждый = +2% крит. урона и +1 урон оружием)`,
-    critChance: `Крит шанс: +${(value*100).toFixed(1)}%`,
-    critDamage: `Крит урон: +${(value*100).toFixed(1)}%`,
-    attackSpeed: `Скорость атаки: +${(value*100).toFixed(1)}%`,
-    manaRegen: `Мана реген: +${value.toFixed(2)}/с`,
-    attackCostReducePct: `Стоимость обычной атаки: −${(value*100).toFixed(1)}%`,
-    hpRegen: `Реген HP: +${value.toFixed(2)}/с`,
-    hpLeech: `Вампиризм: +${(value*100).toFixed(1)}% от урона`,
+    damage: `Урон: ${fmtStat(value)}`,
+    flatMaxHp: `HP: +${fmtStat(value)}`,
+    str: `Сила: +${fmtStat(value)} (каждая = +1 урон оружием и +10 HP)`,
+    agi: `Ловкость: +${fmtStat(value)} (каждая = +0.02 атак/с и +1 урон оружием)`,
+    int: `Интеллект: +${fmtStat(value)} (каждый = +2% крит. урона и +1 урон оружием)`,
+    critChance: `Крит шанс: +${fmtStat(value * 100)}%`,
+    critDamage: `Крит урон: +${fmtStat(value * 100)}%`,
+    attackSpeed: `Скорость атаки: +${fmtStat(value * 100)}%`,
+    manaRegen: `Мана реген: +${fmtStat(value)}/с`,
+    attackCostReducePct: `Стоимость обычной атаки: −${fmtStat(value * 100)}%`,
+    hpRegen: `Реген HP: +${fmtStat(value)}/с`,
+    hpLeech: `Вампиризм: +${fmtStat(value * 100)}% от урона`,
   };
   return map[key] || key;
 }
