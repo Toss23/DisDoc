@@ -32,6 +32,8 @@
       <div>💥 Крит. урон: <span id="critDamage">150%</span></div>
       <div>💧 Реген: <span id="manaRegen">0</span>/с</div>
       <div>👆 Мана/клик: <span id="manaPerClick">5</span></div>
+      <div>❤️‍🩹 Реген HP: <span id="hpRegen">0</span>/с</div>
+      <div>🩸 Вампиризм: <span id="hpLeech">0%</span></div>
       <div>💪 СИЛ: <span id="statStr">0</span></div>
       <div>🏃 ЛОВ: <span id="statAgi">0</span></div>
       <div>🧠 ИНТ: <span id="statInt">0</span></div>
@@ -74,6 +76,16 @@
     <div class="equipped-info" id="equippedInfo">Экипировано: базовое</div>
     <div class="weapon-list" id="weaponList"></div>
     <div class="resource-line">💰 <span id="gold">0</span></div>
+    <div class="autosell">
+      <label><input type="checkbox" id="autosellEnabled"> Автопродажа</label>
+      <select id="autosellRarity">
+        <option value="common">Обычный</option>
+        <option value="magic">Магический</option>
+        <option value="mythic">Мифический</option>
+        <option value="legendary">Легендарный</option>
+        <option value="artifact">Артефакт</option>
+      </select>
+    </div>
     <h2>Инвентарь</h2>
     <div class="inventory" id="inventory"><em>Пусто</em></div>
     <button class="reset-btn" id="resetBtn">🔄 Сброс</button>
