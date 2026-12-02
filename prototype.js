@@ -72,7 +72,7 @@ const TREE = [
   { id: 'm_s4', name: 'Мана II', emoji: '💧', desc: '+4 мана/с', branch: 'mage', angle: 70, radius: 300, effect: { manaRegen: 4 }, maxRank: 1, requires: ['m_s1'] },
   { id: 'm_s5', name: 'Интеллект II', emoji: '🧠', desc: '+6 ИНТ', branch: 'mage', angle: 90, radius: 440, effect: { int: 6 }, maxRank: 1, requires: ['m_s2'] },
   { id: 'm_s6', name: 'Урон II', emoji: '⚔️', desc: '+10 урона', branch: 'mage', angle: 110, radius: 300, effect: { flatDamage: 10 }, maxRank: 1, requires: ['m_s2'] },
-  { id: 'm_s7', name: 'Мана III', emoji: '💧', desc: '+6 мана/с', branch: 'mage', angle: 70, radius: 400, effect: { manaRegen: 6 }, maxRank: 1, requires: ['m_s4'] },
+  { id: 'm_s7', name: 'Мана III', emoji: '💧', desc: '+5 мана/с', branch: 'mage', angle: 70, radius: 400, effect: { manaRegen: 5 }, maxRank: 1, requires: ['m_s4'] },
   { id: 'm_s8', name: 'Стоимость маны', emoji: '🔽', desc: '−25% стоимость атаки', branch: 'mage', angle: 90, radius: 710, effect: { attackCostReducePct: 0.25 }, maxRank: 1, requires: ['m_s5'] },
   { id: 'm_s9', name: 'Мудрость', emoji: '📖', desc: '+6 ИНТ', branch: 'mage', angle: 100, radius: 710, effect: { int: 6 }, maxRank: 1, requires: ['m_s5'] },
   { id: 'm_side_s', name: 'Медитация', emoji: '🧘', desc: '+6 мана/с', branch: 'mage', angle: 110, radius: 710, effect: { manaRegen: 6 }, maxRank: 1, requires: ['m_s9'] },
@@ -99,10 +99,10 @@ const TREE = [
 
   // Маг — доп. ветка
   { id: 'm_e1', name: 'Реген HP', emoji: '🩹', desc: '+1 HP/с', branch: 'mage', angle: 130, radius: 320, effect: { hpRegen: 1 }, maxRank: 1, requires: ['m_s3'] },
-  { id: 'm_e2', name: 'Мана IV', emoji: '💧', desc: '+5 мана/с', branch: 'mage', angle: 70, radius: 500, effect: { manaRegen: 5 }, maxRank: 1, requires: ['m_s4'] },
+  { id: 'm_e2', name: 'Мана IV', emoji: '💧', desc: '+6 мана/с', branch: 'mage', angle: 70, radius: 500, effect: { manaRegen: 6 }, maxRank: 1, requires: ['m_s7'] },
   { id: 'm_e3', name: 'Мудрец', emoji: '🧠', desc: '+8 ИНТ', branch: 'mage', angle: 120, radius: 500, effect: { int: 8 }, maxRank: 1, requires: ['m_s6'] },
   { id: 'm_e4', name: 'Жизненная сила', emoji: '🩹', desc: '+2 HP/с', branch: 'mage', angle: 150, radius: 710, effect: { hpRegen: 2 }, maxRank: 1, requires: ['m_e1'] },
-  { id: 'm_e5', name: 'Мана V', emoji: '💧', desc: '+8 мана/с', branch: 'mage', angle: 70, radius: 620, effect: { manaRegen: 8 }, maxRank: 1, requires: ['m_s7'] },
+  { id: 'm_e5', name: 'Мана V', emoji: '💧', desc: '+8 мана/с', branch: 'mage', angle: 70, radius: 620, effect: { manaRegen: 8 }, maxRank: 1, requires: ['m_e2'] },
   { id: 'm_e6', name: 'Чародей', emoji: '✨', desc: 'Урон +20%', branch: 'mage', angle: 90, radius: 800, effect: { dmgMult: 0.20 }, maxRank: 1, requires: ['m_s8'] },
   { id: 'm_e7', name: 'Архимаг', emoji: '🔮', desc: '+10 ИНТ', branch: 'mage', angle: 110, radius: 600, effect: { int: 10 }, maxRank: 1, requires: ['m_e3'] },
   { id: 'm_e8', name: 'Пламя', emoji: '🔥', desc: '+2 HP/с', branch: 'mage', angle: 150, radius: 800, effect: { hpRegen: 2 }, maxRank: 1, requires: ['m_e4'] },
