@@ -43,10 +43,6 @@
     <button class="click-btn" id="clickBtn">
       <span>👆</span><span>КЛИК</span>
     </button>
-
-    <div class="stat-points" id="statPoints" style="display:none">
-      <div>⭐ Очков: <strong id="spoints">0</strong> — распределите в дереве →</div>
-    </div>
   </div>
 
   <div class="panel battle-panel">
@@ -62,7 +58,7 @@
 
     <div class="bar dummy-hp-bar">
       <div class="bar-fill" id="dummyHpFill"></div>
-      <span class="bar-text" id="dummyHpText">100 / 100</span>
+      <span class="bar-text" id="dummyHpText">1 000 000 / 1 000 000</span>
     </div>
 
     <div class="combat-log" id="combatLog"></div>
@@ -79,15 +75,19 @@
     <div class="resource-line">💰 <span id="gold">0</span></div>
     <h2>Инвентарь</h2>
     <div class="inventory" id="inventory"><em>Пусто</em></div>
-    <div class="tree-section">
-      <h3>Дерево развития</h3>
-      <div class="tree-points" id="treePoints">⭐ Очков: 0</div>
-      <div class="tree-container" id="treeBranches"></div>
-      <div class="tree-legend" id="treeLegend"></div>
-    </div>
     <button class="reset-btn" id="resetBtn">🔄 Сброс</button>
   </div>
 </div>
+
+<div class="panel tree-panel">
+  <div class="tree-header">
+    <h3>Дерево развития</h3>
+    <div class="tree-points" id="treePoints">⭐ Очков: 0</div>
+  </div>
+  <p class="tree-hint">Наведи на узел для описания. Нажми на подсвеченный узел, чтобы вложить очко.</p>
+  <svg class="tree-svg" id="treeSvg" viewBox="0 0 1200 1200"></svg>
+</div>
+
 <script src="prototype.js"></script>
 </body>
 </html>

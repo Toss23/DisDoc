@@ -1,130 +1,122 @@
 // ===== Данные =====
 const WEAPONS = {
-  sword: {
-    name: 'Меч', emoji: '⚔️',
-    attackCost: 3, manaRegen: 0, damage: 10, attackSpeed: 1.0, maxMana: 100,
+  sword: { name: 'Меч', emoji: '⚔️', attackCost: 3, manaRegen: 0, damage: 10, attackSpeed: 1.0, maxMana: 100,
     skills: [
       { id: 'basic', name: 'Обычная атака', emoji: '⚔️', manaCost: 3, cooldown: 0, multiplier: 1, isBasic: true },
       { id: 'slash', name: 'Раскол', emoji: '💥', manaCost: 15, cooldown: 3.5, multiplier: 3 },
       { id: 'counter', name: 'Контрудар', emoji: '🛡️', manaCost: 10, cooldown: 5, multiplier: 2 },
-    ]
-  },
-  spear: {
-    name: 'Копьё', emoji: '🗡️',
-    attackCost: 5, manaRegen: 0, damage: 14, attackSpeed: 0.9, maxMana: 100,
+    ] },
+  spear: { name: 'Копьё', emoji: '🗡️', attackCost: 5, manaRegen: 0, damage: 14, attackSpeed: 0.9, maxMana: 100,
     skills: [
       { id: 'basic', name: 'Укол', emoji: '🗡️', manaCost: 5, cooldown: 0, multiplier: 1, isBasic: true },
       { id: 'pierce', name: 'Пронзание', emoji: '⚡', manaCost: 18, cooldown: 3.5, multiplier: 3.5 },
-    ]
-  },
-  bow: {
-    name: 'Лук', emoji: '🏹',
-    attackCost: 2, manaRegen: 0, damage: 6, attackSpeed: 1.5, maxMana: 100,
+    ] },
+  bow: { name: 'Лук', emoji: '🏹', attackCost: 2, manaRegen: 0, damage: 6, attackSpeed: 1.5, maxMana: 100,
     skills: [
       { id: 'basic', name: 'Выстрел', emoji: '🏹', manaCost: 2, cooldown: 0, multiplier: 1, isBasic: true },
       { id: 'volley', name: 'Залп', emoji: '🎯', manaCost: 12, cooldown: 3, multiplier: 2.5 },
-    ]
-  },
-  staff: {
-    name: 'Посох', emoji: '🔮',
-    attackCost: 10, manaRegen: 12, damage: 20, attackSpeed: 0.7, maxMana: 150,
+    ] },
+  staff: { name: 'Посох', emoji: '🔮', attackCost: 10, manaRegen: 12, damage: 20, attackSpeed: 0.7, maxMana: 150,
     skills: [
       { id: 'basic', name: 'Маг. удар', emoji: '✨', manaCost: 10, cooldown: 0, multiplier: 1, isBasic: true },
       { id: 'fireball', name: 'Огн. шар', emoji: '🔥', manaCost: 25, cooldown: 4, multiplier: 3.5 },
       { id: 'frost', name: 'Лёд', emoji: '❄️', manaCost: 18, cooldown: 3, multiplier: 2.5 },
-    ]
-  },
+    ] },
 };
 
-// ===== Дерево =====
+// ===== Дерево (50 узлов, PoE-style radial) =====
+const CX = 600, CY = 600;
 const TREE = [
-  { id: 'w_str', branch: 'warrior', emoji: '💪', name: 'Сила', maxRank: 10, requires: null,
-    desc: 'Сила: +1 СИЛ за ранг. 1 СИЛ = +1 урона оружием и +10 макс. HP.',
-    effect: { str: 1 } },
-  { id: 'w_dmg', branch: 'warrior', emoji: '⚔️', name: 'Урон', maxRank: 10, requires: 'w_str',
-    desc: 'Урон: +2 к базовому урону за ранг (влияет на все атаки и скиллы).',
-    effect: { flatDamage: 2 } },
-  { id: 'w_hp', branch: 'warrior', emoji: '❤️', name: 'Здоровье', maxRank: 10, requires: 'w_dmg',
-    desc: 'Здоровье: +20 макс. HP за ранг.',
-    effect: { flatMaxHp: 20 } },
+  { id: 'start', name: 'Начало', emoji: '🌟', desc: 'Точка входа в дерево', branch: 'center', angle: 0, radius: 0, effect: {}, maxRank: 1, requires: [] },
 
-  { id: 'r_agi', branch: 'rogue', emoji: '🏃', name: 'Ловкость', maxRank: 10, requires: null,
-    desc: 'Ловкость: +1 ЛОВ за ранг. 1 ЛОВ = +0.02 атак/с и +1 урона оружием.',
-    effect: { agi: 1 } },
-  { id: 'r_speed', branch: 'rogue', emoji: '⚡', name: 'Скорость', maxRank: 10, requires: 'r_agi',
-    desc: 'Скорость атаки: +3% за ранг.',
-    effect: { attackSpeed: 0.03 } },
-  { id: 'r_crit', branch: 'rogue', emoji: '💥', name: 'Крит шанс', maxRank: 10, requires: 'r_speed',
-    desc: 'Крит шанс: +2% за ранг (базовый 5%).',
-    effect: { critChance: 0.02 } },
+  // === WARRIOR (angle 210° = lower-left) ===
+  { id: 'w_entry', name: 'Сила', emoji: '💪', desc: 'Сила: +1 СИЛ за ранг. 1 СИЛ = +1 урона оружием и +10 макс. HP.', branch: 'warrior', angle: 210, radius: 80, effect: { str: 1 }, maxRank: 5, requires: ['start'] },
+  { id: 'w_s1', name: 'Мощь I', emoji: '⚔️', desc: '+2 к базовому урону за ранг', branch: 'warrior', angle: 190, radius: 150, effect: { flatDamage: 2 }, maxRank: 3, requires: ['w_entry'] },
+  { id: 'w_s2', name: 'Крепость', emoji: '❤️', desc: '+20 макс. HP за ранг', branch: 'warrior', angle: 210, radius: 150, effect: { flatMaxHp: 20 }, maxRank: 3, requires: ['w_entry'] },
+  { id: 'w_s3', name: 'Мощь II', emoji: '⚔️', desc: '+2 к базовому урону за ранг', branch: 'warrior', angle: 230, radius: 150, effect: { flatDamage: 2 }, maxRank: 3, requires: ['w_entry'] },
+  { id: 'w_n1', name: 'Берсерк', emoji: '🔥', desc: 'Урон +15% (множитель)', branch: 'warrior', angle: 210, radius: 220, effect: { dmgMult: 0.15 }, maxRank: 1, requires: ['w_s2'] },
+  { id: 'w_s4', name: 'Крит I', emoji: '💥', desc: 'Крит шанс +2% за ранг', branch: 'warrior', angle: 190, radius: 290, effect: { critChance: 0.02 }, maxRank: 3, requires: ['w_n1'] },
+  { id: 'w_s5', name: 'Стойкость', emoji: '🛡️', desc: '+30 макс. HP за ранг', branch: 'warrior', angle: 210, radius: 290, effect: { flatMaxHp: 30 }, maxRank: 3, requires: ['w_n1'] },
+  { id: 'w_s6', name: 'STR II', emoji: '💪', desc: '+2 СИЛ за ранг', branch: 'warrior', angle: 230, radius: 290, effect: { str: 2 }, maxRank: 3, requires: ['w_n1'] },
+  { id: 'w_n2', name: 'Гладиатор', emoji: '⚔️', desc: 'Урон +25% (множитель)', branch: 'warrior', angle: 210, radius: 360, effect: { dmgMult: 0.25 }, maxRank: 1, requires: ['w_s5'] },
+  { id: 'w_s7', name: 'Крит II', emoji: '💥', desc: 'Крит урон +10% за ранг', branch: 'warrior', angle: 190, radius: 430, effect: { critDamage: 0.1 }, maxRank: 3, requires: ['w_n2'] },
+  { id: 'w_s8', name: 'Мощь III', emoji: '⚔️', desc: '+5 к базовому урону за ранг', branch: 'warrior', angle: 210, radius: 430, effect: { flatDamage: 5 }, maxRank: 2, requires: ['w_n2'] },
+  { id: 'w_s9', name: 'HP III', emoji: '❤️', desc: '+50 макс. HP за ранг', branch: 'warrior', angle: 230, radius: 430, effect: { flatMaxHp: 50 }, maxRank: 2, requires: ['w_n2'] },
+  { id: 'w_n3', name: 'Владыка войны', emoji: '👑', desc: 'Урон +40% (множитель)', branch: 'warrior', angle: 210, radius: 500, effect: { dmgMult: 0.4 }, maxRank: 1, requires: ['w_s8'] },
+  { id: 'w_keystone', name: 'Чемпион', emoji: '🏆', desc: 'Урон +50%, HP +30%', branch: 'warrior', angle: 210, radius: 560, effect: { dmgMult: 0.5, hpMult: 0.3 }, maxRank: 1, requires: ['w_n3'] },
+  { id: 'w_side_n', name: 'Ярость', emoji: '😤', desc: 'Скорость атаки +10% (множитель)', branch: 'warrior', angle: 250, radius: 290, effect: { speedMult: 0.1 }, maxRank: 1, requires: ['w_n1'] },
+  { id: 'w_side_s', name: 'Неутомимость', emoji: '🏋️', desc: '+15 HP за ранг', branch: 'warrior', angle: 250, radius: 360, effect: { flatMaxHp: 15 }, maxRank: 3, requires: ['w_side_n'] },
 
-  { id: 'm_int', branch: 'mage', emoji: '🧠', name: 'Интеллект', maxRank: 10, requires: null,
-    desc: 'Интеллект: +1 ИНТ за ранг. 1 ИНТ = +2% крит. урона и +1 урона оружием.',
-    effect: { int: 1 } },
-  { id: 'm_regen', branch: 'mage', emoji: '💧', name: 'Мана реген', maxRank: 10, requires: 'm_int',
-    desc: 'Мана-реген: +1 маны в секунду за ранг (позволяет автоатаковать без кликов).',
-    effect: { manaRegen: 1 } },
-  { id: 'm_cost', branch: 'mage', emoji: '🔽', name: 'Мана за удар', maxRank: 10, requires: 'm_regen',
-    desc: 'Мана за удар: −5% к стоимости обычной атаки за ранг (минимум 1 мана).',
-    effect: { attackCostReducePct: 0.05 } },
+  // === ROGUE (angle 330° = lower-right) ===
+  { id: 'r_entry', name: 'Ловкость', emoji: '🏃', desc: 'Ловкость: +1 ЛОВ за ранг. 1 ЛОВ = +0.02 атак/с и +1 урона оружием.', branch: 'rogue', angle: 330, radius: 80, effect: { agi: 1 }, maxRank: 5, requires: ['start'] },
+  { id: 'r_s1', name: 'Скорость I', emoji: '⚡', desc: 'Скорость атаки +5% за ранг', branch: 'rogue', angle: 310, radius: 150, effect: { attackSpeed: 0.05 }, maxRank: 3, requires: ['r_entry'] },
+  { id: 'r_s2', name: 'Точность', emoji: '🎯', desc: 'Крит шанс +2% за ранг', branch: 'rogue', angle: 330, radius: 150, effect: { critChance: 0.02 }, maxRank: 3, requires: ['r_entry'] },
+  { id: 'r_s3', name: 'Урон I', emoji: '⚔️', desc: '+2 к базовому урону за ранг', branch: 'rogue', angle: 350, radius: 150, effect: { flatDamage: 2 }, maxRank: 3, requires: ['r_entry'] },
+  { id: 'r_n1', name: 'Тень', emoji: '🌙', desc: 'Скорость атаки +15% (множитель)', branch: 'rogue', angle: 330, radius: 220, effect: { speedMult: 0.15 }, maxRank: 1, requires: ['r_s2'] },
+  { id: 'r_s4', name: 'Крит I', emoji: '💥', desc: 'Крит урон +10% за ранг', branch: 'rogue', angle: 310, radius: 290, effect: { critDamage: 0.1 }, maxRank: 3, requires: ['r_n1'] },
+  { id: 'r_s5', name: 'Ловкость II', emoji: '🏃', desc: '+2 ЛОВ за ранг', branch: 'rogue', angle: 330, radius: 290, effect: { agi: 2 }, maxRank: 3, requires: ['r_n1'] },
+  { id: 'r_s6', name: 'Скорость II', emoji: '⚡', desc: 'Скорость атаки +5% за ранг', branch: 'rogue', angle: 350, radius: 290, effect: { attackSpeed: 0.05 }, maxRank: 3, requires: ['r_n1'] },
+  { id: 'r_n2', name: 'Ассасин', emoji: '🗡️', desc: 'Крит шанс +10%', branch: 'rogue', angle: 330, radius: 360, effect: { critChance: 0.1 }, maxRank: 1, requires: ['r_s5'] },
+  { id: 'r_s7', name: 'Урон II', emoji: '⚔️', desc: '+5 к базовому урону за ранг', branch: 'rogue', angle: 310, radius: 430, effect: { flatDamage: 5 }, maxRank: 2, requires: ['r_n2'] },
+  { id: 'r_s8', name: 'Мастерство', emoji: '🎯', desc: 'Крит урон +15% за ранг', branch: 'rogue', angle: 330, radius: 430, effect: { critDamage: 0.15 }, maxRank: 2, requires: ['r_n2'] },
+  { id: 'r_s9', name: 'Ловкость III', emoji: '🏃', desc: '+3 ЛОВ за ранг', branch: 'rogue', angle: 350, radius: 430, effect: { agi: 3 }, maxRank: 2, requires: ['r_n2'] },
+  { id: 'r_n3', name: 'Скороход', emoji: '💨', desc: 'Скорость атаки +30% (множитель)', branch: 'rogue', angle: 330, radius: 500, effect: { speedMult: 0.3 }, maxRank: 1, requires: ['r_s8'] },
+  { id: 'r_keystone', name: 'Тень смерти', emoji: '🌑', desc: 'Крит шанс +15%, крит урон +50%', branch: 'rogue', angle: 330, radius: 560, effect: { critChance: 0.15, critDamage: 0.5 }, maxRank: 1, requires: ['r_n3'] },
+  { id: 'r_side_n', name: 'Хитрость', emoji: '🎭', desc: 'Крит урон +15%', branch: 'rogue', angle: 290, radius: 290, effect: { critDamage: 0.15 }, maxRank: 1, requires: ['r_n1'] },
+  { id: 'r_side_s', name: 'Проворство', emoji: '🦊', desc: 'Скорость +10% (множитель)', branch: 'rogue', angle: 290, radius: 360, effect: { speedMult: 0.1 }, maxRank: 1, requires: ['r_side_n'] },
+
+  // === MAGE (angle 90° = top) ===
+  { id: 'm_entry', name: 'Интеллект', emoji: '🧠', desc: 'Интеллект: +1 ИНТ за ранг. 1 ИНТ = +2% крит. урона и +1 урона оружием.', branch: 'mage', angle: 90, radius: 80, effect: { int: 1 }, maxRank: 5, requires: ['start'] },
+  { id: 'm_s1', name: 'Мана I', emoji: '💧', desc: 'Мана реген +1/с за ранг', branch: 'mage', angle: 70, radius: 150, effect: { manaRegen: 1 }, maxRank: 3, requires: ['m_entry'] },
+  { id: 'm_s2', name: 'Урон I', emoji: '⚔️', desc: '+2 к базовому урону за ранг', branch: 'mage', angle: 90, radius: 150, effect: { flatDamage: 2 }, maxRank: 3, requires: ['m_entry'] },
+  { id: 'm_s3', name: 'Крит урон', emoji: '💥', desc: 'Крит урон +10% за ранг', branch: 'mage', angle: 110, radius: 150, effect: { critDamage: 0.1 }, maxRank: 3, requires: ['m_entry'] },
+  { id: 'm_n1', name: 'Чародей', emoji: '✨', desc: 'Урон +20% (множитель)', branch: 'mage', angle: 90, radius: 220, effect: { dmgMult: 0.2 }, maxRank: 1, requires: ['m_s2'] },
+  { id: 'm_s4', name: 'Мана II', emoji: '💧', desc: 'Мана реген +2/с за ранг', branch: 'mage', angle: 70, radius: 290, effect: { manaRegen: 2 }, maxRank: 2, requires: ['m_n1'] },
+  { id: 'm_s5', name: 'INT II', emoji: '🧠', desc: '+2 ИНТ за ранг', branch: 'mage', angle: 90, radius: 290, effect: { int: 2 }, maxRank: 3, requires: ['m_n1'] },
+  { id: 'm_s6', name: 'Урон II', emoji: '⚔️', desc: '+5 к базовому урону за ранг', branch: 'mage', angle: 110, radius: 290, effect: { flatDamage: 5 }, maxRank: 2, requires: ['m_n1'] },
+  { id: 'm_n2', name: 'Архимаг', emoji: '🔮', desc: 'Крит урон +30%', branch: 'mage', angle: 90, radius: 360, effect: { critDamage: 0.3 }, maxRank: 1, requires: ['m_s5'] },
+  { id: 'm_s7', name: 'Мана III', emoji: '💧', desc: 'Мана реген +3/с за ранг', branch: 'mage', angle: 70, radius: 430, effect: { manaRegen: 3 }, maxRank: 2, requires: ['m_n2'] },
+  { id: 'm_s8', name: 'Стоимость', emoji: '🔽', desc: 'Стоимость атаки −5% за ранг', branch: 'mage', angle: 90, radius: 430, effect: { attackCostReducePct: 0.05 }, maxRank: 5, requires: ['m_n2'] },
+  { id: 'm_s9', name: 'Мудрость', emoji: '📖', desc: '+3 ИНТ за ранг', branch: 'mage', angle: 110, radius: 430, effect: { int: 3 }, maxRank: 2, requires: ['m_n2'] },
+  { id: 'm_n3', name: 'Повелитель маны', emoji: '💠', desc: 'Мана реген +5/с', branch: 'mage', angle: 90, radius: 500, effect: { manaRegen: 5 }, maxRank: 1, requires: ['m_s8'] },
+  { id: 'm_keystone', name: 'Архимагистр', emoji: '👑', desc: 'Урон +50%, мана реген +10/с', branch: 'mage', angle: 90, radius: 560, effect: { dmgMult: 0.5, manaRegen: 10 }, maxRank: 1, requires: ['m_n3'] },
+  { id: 'm_side_n', name: 'Фокус', emoji: '🎯', desc: 'Мана реген +2/с', branch: 'mage', angle: 130, radius: 290, effect: { manaRegen: 2 }, maxRank: 1, requires: ['m_n1'] },
+  { id: 'm_side_s', name: 'Медитация', emoji: '🧘', desc: 'Мана реген +3/с за ранг', branch: 'mage', angle: 130, radius: 360, effect: { manaRegen: 3 }, maxRank: 2, requires: ['m_side_n'] },
+
+  // === SHARED CAPSTONE ===
+  { id: 'ascended', name: 'Вознесение', emoji: '⭐', desc: 'Требует 3 кистоуна. +100% урона, +5 ко всем статам', branch: 'center', angle: 270, radius: 520, effect: { dmgMult: 1.0, str: 5, agi: 5, int: 5 }, maxRank: 1, requires: ['w_keystone', 'r_keystone', 'm_keystone'] },
 ];
 
 const TUNING = {
-  clickBuffPerClick: 0.01,
-  clickBuffMax: 0.20,
-  clickBuffDecayPerHit: 0.02,
-  xpBase: 100,
-  xpExponent: 1.5,
-  dummyHp: 1000000,
-  dummyMaxLevel: 10,
-  deathXpLoss30: 0.10,
-  deathXpLoss50: 0.20,
+  clickBuffPerClick: 0.01, clickBuffMax: 0.20, clickBuffDecayPerHit: 0.02,
+  xpBase: 100, xpExponent: 1.5,
+  dummyHp: 1000000, dummyMaxLevel: 10,
+  deathXpLoss30: 0.10, deathXpLoss50: 0.20,
 };
 
 // ===== Состояние =====
 const state = {
-  player: null,
-  weapon: 'sword',
-  skills: [],
-  dummy: null,
-  dummyLevel: 1,
-  dead: false,
-  meditating: false,
-  meditationStartTime: 0,
-  meditationEndTime: 0,
-  attackTimer: 0,
-  dummyAttackTimer: 0,
-  lastTickTime: 0,
-  inventory: [],
-  gold: 0,
-  nodeRanks: {},
+  player: null, weapon: 'sword', skills: [], dummy: null, dummyLevel: 1,
+  dead: false, meditating: false, meditationStartTime: 0, meditationEndTime: 0,
+  attackTimer: 0, dummyAttackTimer: 0, lastTickTime: 0,
+  inventory: [], gold: 0, nodeRanks: {},
 };
 
 function newPlayer() {
   return {
     level: 1, xp: 0, xpNeeded: TUNING.xpBase,
     hp: 100, baseMaxHp: 100,
-    mana: 0, baseMaxMana: 100,
+    mana: 50, baseMaxMana: 100,
     baseManaRegen: 0, manaPerClick: 5,
     baseDamage: 10, baseAttackSpeed: 1,
     baseCritChance: 0.05, baseCritDamage: 1.5,
-    clickBuff: 0,
-    str: 0, agi: 0, int: 0,
-    statPoints: 0,
-    bonuses: {
-      flatDamage: 0, critChance: 0, critDamage: 0, attackSpeed: 0,
-      manaRegen: 0, maxMana: 0, attackCostReducePct: 0,
-    },
+    clickBuff: 0, str: 0, agi: 0, int: 0, statPoints: 0,
+    bonuses: { flatDamage: 0, flatMaxHp: 0, critChance: 0, critDamage: 0, attackSpeed: 0, manaRegen: 0, maxMana: 0, attackCostReducePct: 0, dmgMult: 0, speedMult: 0, hpMult: 0 },
   };
 }
 
 function newDummy(level) {
-  return {
-    level,
-    hp: TUNING.dummyHp,
-    maxHp: TUNING.dummyHp,
-    damage: level === 1 ? 0 : (level - 1) * 3,
-  };
+  return { level, hp: TUNING.dummyHp, maxHp: TUNING.dummyHp, damage: level === 1 ? 0 : (level - 1) * 3 };
 }
 
 function initWeapon(weaponId) {
@@ -149,7 +141,7 @@ function resetGame() {
   state.dummyAttackTimer = 0;
   state.gold = 0;
   state.inventory = [];
-  state.nodeRanks = {};
+  state.nodeRanks = { start: 1 };
   initWeapon('sword');
   renderAll();
 }
@@ -161,15 +153,22 @@ function getDamage() {
   if (state.weapon === 'sword' || state.weapon === 'spear') bonus += p.str;
   if (state.weapon === 'spear' || state.weapon === 'bow') bonus += p.agi;
   if (state.weapon === 'staff') bonus += p.int;
-  return p.baseDamage + bonus;
+  return (p.baseDamage + bonus) * (1 + p.bonuses.dmgMult);
 }
-function getAttackSpeed() { return state.player.baseAttackSpeed + state.player.agi * 0.02 + state.player.bonuses.attackSpeed; }
+function getAttackSpeed() {
+  const p = state.player;
+  const base = p.baseAttackSpeed + p.agi * 0.02 + p.bonuses.attackSpeed;
+  return base * (1 + p.bonuses.speedMult);
+}
 function getCritChance() { return state.player.baseCritChance + state.player.bonuses.critChance; }
 function getCritDamage() { return state.player.baseCritDamage + state.player.int * 0.02 + state.player.bonuses.critDamage; }
-function getMaxHp() { return state.player.baseMaxHp + state.player.str * 10; }
+function getMaxHp() {
+  const p = state.player;
+  const base = p.baseMaxHp + p.str * 10 + p.bonuses.flatMaxHp;
+  return Math.round(base * (1 + p.bonuses.hpMult));
+}
 function getMaxMana() { return state.player.baseMaxMana + state.player.bonuses.maxMana; }
 function getManaRegen() { return state.player.baseManaRegen + state.player.bonuses.manaRegen; }
-
 function getSkillCost(skill) {
   if (skill.isBasic) {
     const reduce = Math.min(0.9, state.player.bonuses.attackCostReducePct || 0);
@@ -185,8 +184,7 @@ function tick(now) {
 
   if (state.meditating) {
     const total = state.meditationEndTime - state.meditationStartTime;
-    const elapsed = now - state.meditationStartTime;
-    const ratio = Math.min(1, elapsed / total);
+    const ratio = Math.min(1, (now - state.meditationStartTime) / total);
     state.player.hp = Math.round(getMaxHp() * ratio);
     if (now >= state.meditationEndTime) {
       state.meditating = false;
@@ -206,7 +204,6 @@ function tick(now) {
 
   const p = state.player;
   const d = state.dummy;
-
   p.mana = Math.min(getMaxMana(), p.mana + getManaRegen() * dt);
 
   state.attackTimer -= dt;
@@ -215,10 +212,7 @@ function tick(now) {
     const basic = state.skills[0];
     if (basic) {
       const cost = getSkillCost(basic);
-      if (p.mana >= cost) {
-        p.mana -= cost;
-        dealDamage(basic.multiplier, null);
-      }
+      if (p.mana >= cost) { p.mana -= cost; dealDamage(basic.multiplier, null); }
     }
   }
 
@@ -248,27 +242,19 @@ function tick(now) {
 
 // ===== Урон =====
 function dealDamage(multiplier, skill) {
-  const p = state.player;
-  const d = state.dummy;
-
+  const p = state.player, d = state.dummy;
   let dmg = getDamage() * multiplier * (1 + p.clickBuff);
   const isCrit = Math.random() < getCritChance();
   if (isCrit) dmg *= getCritDamage();
-
   d.hp = Math.max(0, d.hp - dmg);
   p.clickBuff = Math.max(0, p.clickBuff - TUNING.clickBuffDecayPerHit);
-
   p.xp += dmg;
   state.gold += Math.round(dmg);
-
   showDamageNumber(dmg, isCrit);
   hitDummy();
-
   const prefix = skill ? `${skill.emoji} ${skill.name}` : '⚔️ Удар';
   log(`${prefix}: ${Math.round(dmg)}${isCrit ? ' КРИТ!' : ''}`, isCrit ? 'crit' : (skill ? 'skill' : 'hit'));
-
   checkLevelUp();
-
   if (d.hp <= 0) {
     log(`💥 Манекен разрушен — новый ур. ${d.level}`, 'reward');
     state.dummy = newDummy(d.level);
@@ -289,10 +275,7 @@ function checkLevelUp() {
     rollLoot();
     leveled = true;
   }
-  if (leveled) {
-    renderTree();
-    renderSkills();
-  }
+  if (leveled) { renderTree(); renderSkills(); }
 }
 
 function rollLoot() {
@@ -371,15 +354,14 @@ function switchDummy(delta) {
 
 // ===== Дерево =====
 function canRankUp(node) {
-  const currentRank = state.nodeRanks[node.id] || 0;
-  if (currentRank >= node.maxRank) return false;
+  const rank = state.nodeRanks[node.id] || 0;
+  if (rank >= node.maxRank) return false;
   if (state.player.statPoints < 1) return false;
-  if (node.requires) {
-    const prevNode = TREE.find(n => n.id === node.requires);
-    const prevRank = state.nodeRanks[node.requires] || 0;
-    if (prevRank < prevNode.maxRank) return false;
-  }
-  return true;
+  return node.requires.every(reqId => {
+    const parent = TREE.find(n => n.id === reqId);
+    if (!parent) return true;
+    return (state.nodeRanks[parent.id] || 0) >= parent.maxRank;
+  });
 }
 
 function applyEffect(eff) {
@@ -388,13 +370,16 @@ function applyEffect(eff) {
   if (eff.agi) p.agi += eff.agi;
   if (eff.int) p.int += eff.int;
   if (eff.flatDamage) p.bonuses.flatDamage += eff.flatDamage;
+  if (eff.flatMaxHp) p.bonuses.flatMaxHp += eff.flatMaxHp;
   if (eff.critChance) p.bonuses.critChance += eff.critChance;
   if (eff.critDamage) p.bonuses.critDamage += eff.critDamage;
   if (eff.attackSpeed) p.bonuses.attackSpeed += eff.attackSpeed;
   if (eff.manaRegen) p.bonuses.manaRegen += eff.manaRegen;
   if (eff.maxMana) p.bonuses.maxMana += eff.maxMana;
   if (eff.attackCostReducePct) p.bonuses.attackCostReducePct += eff.attackCostReducePct;
-  if (eff.flatMaxHp) { p.baseMaxHp += eff.flatMaxHp; p.hp += eff.flatMaxHp; }
+  if (eff.dmgMult) p.bonuses.dmgMult += eff.dmgMult;
+  if (eff.speedMult) p.bonuses.speedMult += eff.speedMult;
+  if (eff.hpMult) p.bonuses.hpMult += eff.hpMult;
 }
 
 function rankUpNode(nodeId) {
@@ -421,8 +406,7 @@ function renderAll() {
 function fmt(n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
 
 function updateUI() {
-  const p = state.player;
-  const d = state.dummy;
+  const p = state.player, d = state.dummy;
   document.getElementById('level').textContent = p.level;
   document.getElementById('hpFill').style.width = Math.max(0, p.hp / getMaxHp() * 100) + '%';
   document.getElementById('hpText').textContent = `${Math.max(0, Math.round(p.hp))} / ${getMaxHp()}`;
@@ -492,42 +476,96 @@ function renderInventory() {
   container.innerHTML = state.inventory.map(item => `<div style="color:${item.color}">${item.emoji} ${item.name}</div>`).join('');
 }
 
-function renderTree() {
-  const container = document.getElementById('treeBranches');
-  document.getElementById('treePoints').textContent = `⭐ Очков: ${state.player.statPoints}`;
-  container.innerHTML = '';
-
-  ['warrior', 'rogue', 'mage'].forEach(branch => {
-    const col = document.createElement('div');
-    col.className = 'tree-branch';
-
-    TREE.filter(n => n.branch === branch).forEach(n => {
-      const rank = state.nodeRanks[n.id] || 0;
-      const maxed = rank >= n.maxRank;
-      const available = !maxed && canRankUp(n);
-      const locked = !available && !maxed;
-
-      const el = document.createElement('div');
-      el.className = 'tree-node ' + (maxed ? 'maxed' : available ? 'available' : 'locked');
-      el.title = n.desc;
-      el.innerHTML = `
-        <div class="node-emoji">${n.emoji}</div>
-        <div class="node-name">${n.name}</div>
-        <div class="node-rank">${rank}/${n.maxRank}</div>
-      `;
-      if (available) el.addEventListener('click', () => rankUpNode(n.id));
-      col.appendChild(el);
-    });
-
-    container.appendChild(col);
-  });
-
-  const legend = document.getElementById('treeLegend');
-  if (legend) {
-    legend.innerHTML = TREE.map(n => `<div><strong>${n.emoji} ${n.name}</strong> — ${n.desc}</div>`).join('');
-  }
+function branchColor(branch) {
+  return { warrior: '#ff8c42', rogue: '#4a8eff', mage: '#c084fc', center: '#ffb800' }[branch] || '#ffb800';
 }
 
+function nodePos(n) {
+  const rad = n.angle * Math.PI / 180;
+  return { x: CX + n.radius * Math.cos(rad), y: CY - n.radius * Math.sin(rad) };
+}
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+function svgEl(tag, attrs) {
+  const el = document.createElementNS(SVG_NS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  return el;
+}
+
+function renderTree() {
+  const svg = document.getElementById('treeSvg');
+  svg.innerHTML = '';
+  document.getElementById('treePoints').textContent = `⭐ Очков: ${state.player.statPoints}`;
+
+  // Draw connections
+  TREE.forEach(n => {
+    const pos = nodePos(n);
+    n.requires.forEach(reqId => {
+      const parent = TREE.find(t => t.id === reqId);
+      if (!parent) return;
+      const ppos = nodePos(parent);
+      const parentMaxed = (state.nodeRanks[parent.id] || 0) >= parent.maxRank;
+      const line = svgEl('line', {
+        x1: ppos.x, y1: ppos.y, x2: pos.x, y2: pos.y,
+        stroke: parentMaxed ? branchColor(n.branch) : '#2a2a45',
+        'stroke-width': parentMaxed ? 3 : 1.5,
+        opacity: parentMaxed ? 0.9 : 0.4,
+      });
+      svg.appendChild(line);
+    });
+  });
+
+  // Draw nodes
+  TREE.forEach(n => {
+    const pos = nodePos(n);
+    const rank = state.nodeRanks[n.id] || 0;
+    const maxed = rank >= n.maxRank;
+    const available = !maxed && canRankUp(n);
+    const color = branchColor(n.branch);
+
+    const g = svgEl('g', { class: `node ${maxed ? 'maxed' : available ? 'available' : 'locked'}`, transform: `translate(${pos.x}, ${pos.y})` });
+
+    const title = svgEl('title', {});
+    title.textContent = `${n.name} (${rank}/${n.maxRank})\n${n.desc}`;
+    g.appendChild(title);
+
+    const r = n.id === 'start' || n.id === 'ascended' ? 26 : 22;
+    const circle = svgEl('circle', {
+      r: r,
+      fill: maxed ? color : (available ? '#1c1c35' : '#0a0a15'),
+      stroke: color,
+      'stroke-width': maxed ? 3 : 2,
+      opacity: maxed ? 1 : (available ? 1 : 0.4),
+    });
+    g.appendChild(circle);
+
+    const text = svgEl('text', {
+      'text-anchor': 'middle',
+      'dominant-baseline': 'middle',
+      'font-size': n.id === 'start' || n.id === 'ascended' ? 24 : 18,
+      opacity: maxed || available ? 1 : 0.5,
+    });
+    text.textContent = n.emoji;
+    g.appendChild(text);
+
+    if (n.maxRank > 1) {
+      const rankText = svgEl('text', {
+        'text-anchor': 'middle', y: 34, 'font-size': 12,
+        fill: maxed ? '#10b981' : available ? '#ffb800' : '#9494a8',
+      });
+      rankText.textContent = `${rank}/${n.maxRank}`;
+      g.appendChild(rankText);
+    }
+
+    if (available) {
+      g.style.cursor = 'pointer';
+      g.addEventListener('click', () => rankUpNode(n.id));
+    }
+    svg.appendChild(g);
+  });
+}
+
+// ===== Лог =====
 const logs = [];
 function log(msg, type = 'info') {
   logs.push({ msg, type });
