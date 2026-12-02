@@ -77,18 +77,6 @@ const TREE = [
   { id: 'm_s9', name: 'Мудрость', emoji: '📖', desc: '+6 ИНТ', branch: 'mage', angle: 110, radius: 530, effect: { int: 6 }, maxRank: 1, requires: ['m_s5'] },
   { id: 'm_side_s', name: 'Медитация', emoji: '🧘', desc: '+6 мана/с', branch: 'mage', angle: 130, radius: 450, effect: { manaRegen: 6 }, maxRank: 1, requires: ['m_s9'] },
 
-  // Центральные узлы
-  { id: 'c_hp', name: 'Здоровье', emoji: '❤️', desc: '+50 HP', branch: 'center', angle: 0, radius: 100, effect: { flatMaxHp: 50 }, maxRank: 1, requires: ['start'] },
-  { id: 'c_dmg', name: 'Сила', emoji: '⚔️', desc: '+5 урона', branch: 'center', angle: 180, radius: 100, effect: { flatDamage: 5 }, maxRank: 1, requires: ['start'] },
-  { id: 'c_crit', name: 'Удача', emoji: '🍀', desc: '+3% крит шанс', branch: 'center', angle: 45, radius: 100, effect: { critChance: 0.03 }, maxRank: 1, requires: ['start'] },
-  { id: 'c_spd', name: 'Проворство', emoji: '🏃', desc: '+5% скорость', branch: 'center', angle: 135, radius: 100, effect: { attackSpeed: 0.05 }, maxRank: 1, requires: ['start'] },
-  { id: 'c_mana', name: 'Источник', emoji: '💧', desc: '+25 макс. маны', branch: 'center', angle: 225, radius: 100, effect: { maxMana: 25 }, maxRank: 1, requires: ['start'] },
-  { id: 'c_regen', name: 'Восстановление', emoji: '❤️‍🩹', desc: '+1 HP/с', branch: 'center', angle: 315, radius: 100, effect: { hpRegen: 1 }, maxRank: 1, requires: ['start'] },
-  { id: 'c_critdmg', name: 'Жестокость', emoji: '💥', desc: '+20% крит урон', branch: 'center', angle: 22, radius: 160, effect: { critDamage: 0.20 }, maxRank: 1, requires: ['c_crit'] },
-  { id: 'c_leech', name: 'Вампиризм', emoji: '🩸', desc: '+2% вампиризм', branch: 'center', angle: 158, radius: 160, effect: { hpLeech: 0.02 }, maxRank: 1, requires: ['c_spd'] },
-  { id: 'c_dmg2', name: 'Мощь', emoji: '⚔️', desc: '+10 урона', branch: 'center', angle: 202, radius: 160, effect: { flatDamage: 10 }, maxRank: 1, requires: ['c_dmg'] },
-  { id: 'c_hp2', name: 'Стойкость', emoji: '❤️', desc: '+80 HP', branch: 'center', angle: 338, radius: 160, effect: { flatMaxHp: 80 }, maxRank: 1, requires: ['c_hp'] },
-
   // Воин — доп. ветка
   { id: 'w_e1', name: 'Живучесть', emoji: '❤️‍🩹', desc: '+1.5 HP/с', branch: 'warrior', angle: 250, radius: 280, effect: { hpRegen: 1.5 }, maxRank: 1, requires: ['w_s2'] },
   { id: 'w_e2', name: 'Вампиризм', emoji: '🩸', desc: '+3% вампиризм', branch: 'warrior', angle: 170, radius: 450, effect: { hpLeech: 0.03 }, maxRank: 1, requires: ['w_s4'] },
@@ -97,14 +85,14 @@ const TREE = [
   { id: 'w_e5', name: 'Ярость', emoji: '🔥', desc: 'Урон +20%', branch: 'warrior', angle: 210, radius: 570, effect: { dmgMult: 0.20 }, maxRank: 1, requires: ['w_s8'] },
   { id: 'w_e6', name: 'Титан', emoji: '🗿', desc: '+150 HP', branch: 'warrior', angle: 230, radius: 570, effect: { flatMaxHp: 150 }, maxRank: 1, requires: ['w_e4'] },
   { id: 'w_e7', name: 'Несокрушимость', emoji: '🛡️', desc: 'HP +10%', branch: 'warrior', angle: 190, radius: 570, effect: { hpMult: 0.10 }, maxRank: 1, requires: ['w_s7'] },
-  { id: 'w_e8', name: 'Стойкость II', emoji: '🛡️', desc: '+120 HP', branch: 'warrior', angle: 250, radius: 500, effect: { flatMaxHp: 120 }, maxRank: 1, requires: ['w_e3'] },
+  { id: 'w_e8', name: 'Стойкость II', emoji: '🛡️', desc: '+120 HP', branch: 'warrior', angle: 250, radius: 570, effect: { flatMaxHp: 120 }, maxRank: 1, requires: ['w_e3'] },
 
   // Разбойник — доп. ветка
   { id: 'r_e1', name: 'Рефлексы', emoji: '⚡', desc: '+10% скорость', branch: 'rogue', angle: 290, radius: 280, effect: { attackSpeed: 0.10 }, maxRank: 1, requires: ['r_s1'] },
   { id: 'r_e2', name: 'Точность II', emoji: '🎯', desc: '+6% крит шанс', branch: 'rogue', angle: 350, radius: 450, effect: { critChance: 0.06 }, maxRank: 1, requires: ['r_s3'] },
   { id: 'r_e3', name: 'Ловкач', emoji: '🏃', desc: '+8 ЛОВ', branch: 'rogue', angle: 330, radius: 450, effect: { agi: 8 }, maxRank: 1, requires: ['r_s5'] },
-  { id: 'r_e4', name: 'Кровопускание', emoji: '🩸', desc: '+3% вампиризм', branch: 'rogue', angle: 310, radius: 500, effect: { hpLeech: 0.03 }, maxRank: 1, requires: ['r_s7'] },
-  { id: 'r_e5', name: 'Скорость III', emoji: '⚡', desc: '+20% скорость', branch: 'rogue', angle: 350, radius: 500, effect: { attackSpeed: 0.20 }, maxRank: 1, requires: ['r_s9'] },
+  { id: 'r_e4', name: 'Кровопускание', emoji: '🩸', desc: '+3% вампиризм', branch: 'rogue', angle: 310, radius: 500, effect: { hpLeech: 0.03 }, maxRank: 1, requires: ['r_s4'] },
+  { id: 'r_e5', name: 'Скорость III', emoji: '⚡', desc: '+20% скорость', branch: 'rogue', angle: 350, radius: 570, effect: { attackSpeed: 0.20 }, maxRank: 1, requires: ['r_s9'] },
   { id: 'r_e6', name: 'Крит III', emoji: '💥', desc: '+40% крит урон', branch: 'rogue', angle: 330, radius: 570, effect: { critDamage: 0.40 }, maxRank: 1, requires: ['r_s8'] },
   { id: 'r_e7', name: 'Тень', emoji: '🌑', desc: 'Скорость +15%', branch: 'rogue', angle: 310, radius: 570, effect: { speedMult: 0.15 }, maxRank: 1, requires: ['r_e4'] },
   { id: 'r_e8', name: 'Клинок', emoji: '🗡️', desc: '+12 урона', branch: 'rogue', angle: 350, radius: 500, effect: { flatDamage: 12 }, maxRank: 1, requires: ['r_e2'] },
@@ -114,10 +102,10 @@ const TREE = [
   { id: 'm_e2', name: 'Мана IV', emoji: '💧', desc: '+5 мана/с', branch: 'mage', angle: 70, radius: 450, effect: { manaRegen: 5 }, maxRank: 1, requires: ['m_s4'] },
   { id: 'm_e3', name: 'Мудрец', emoji: '🧠', desc: '+8 ИНТ', branch: 'mage', angle: 110, radius: 450, effect: { int: 8 }, maxRank: 1, requires: ['m_s6'] },
   { id: 'm_e4', name: 'Жизненная сила', emoji: '❤️‍🩹', desc: '+2 HP/с', branch: 'mage', angle: 150, radius: 530, effect: { hpRegen: 2 }, maxRank: 1, requires: ['m_e1'] },
-  { id: 'm_e5', name: 'Мана V', emoji: '💧', desc: '+8 мана/с', branch: 'mage', angle: 70, radius: 500, effect: { manaRegen: 8 }, maxRank: 1, requires: ['m_s7'] },
+  { id: 'm_e5', name: 'Мана V', emoji: '💧', desc: '+8 мана/с', branch: 'mage', angle: 70, radius: 570, effect: { manaRegen: 8 }, maxRank: 1, requires: ['m_s7'] },
   { id: 'm_e6', name: 'Чародей', emoji: '✨', desc: 'Урон +20%', branch: 'mage', angle: 90, radius: 570, effect: { dmgMult: 0.20 }, maxRank: 1, requires: ['m_s8'] },
   { id: 'm_e7', name: 'Архимаг', emoji: '🔮', desc: '+10 ИНТ', branch: 'mage', angle: 110, radius: 570, effect: { int: 10 }, maxRank: 1, requires: ['m_e3'] },
-  { id: 'm_e8', name: 'Пламя', emoji: '🔥', desc: '+2 HP/с', branch: 'mage', angle: 90, radius: 500, effect: { hpRegen: 2 }, maxRank: 1, requires: ['m_e4'] },
+  { id: 'm_e8', name: 'Пламя', emoji: '🔥', desc: '+2 HP/с', branch: 'mage', angle: 150, radius: 570, effect: { hpRegen: 2 }, maxRank: 1, requires: ['m_e4'] },
 ];
 
 // ===== Редкости оружия =====
