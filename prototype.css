@@ -27,10 +27,11 @@ body {
 
 .game {
   display: grid;
-  grid-template-columns: 300px 1fr 260px;
+  grid-template-columns: 300px 1fr 280px;
   gap: 20px;
   max-width: 1300px;
   margin: 0 auto;
+  align-items: start;
 }
 
 @media (max-width: 900px) {
@@ -299,9 +300,108 @@ h3 {
   font-size: 0.85rem;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   min-height: 60px;
   margin-bottom: 20px;
+  max-height: 400px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.equipped-info {
+  font-size: 0.8rem;
+  margin-bottom: 10px;
+  padding: 6px 8px;
+  background: #0a0a15;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+
+.inv-item {
+  padding: 8px;
+  background: #0a0a15;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--rarity-color, var(--border));
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.inv-item.equipped {
+  box-shadow: 0 0 6px var(--rarity-color, transparent);
+  border-color: var(--rarity-color);
+  background: #1a1a2e;
+}
+
+.inv-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+}
+
+.inv-emoji { font-size: 0.95rem; }
+
+.inv-name {
+  flex: 1;
+  color: var(--rarity-color, var(--text));
+  font-weight: 600;
+}
+
+.inv-level {
+  color: var(--text-dim);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.inv-stats {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.inv-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.inv-actions button {
+  padding: 4px 2px;
+  background: #1c1c35;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.65rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+
+.inv-actions button:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.inv-actions button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.inv-actions button.active {
+  background: var(--success);
+  border-color: var(--success);
+  color: #fff;
+}
+
+.inv-actions button.sell:hover {
+  border-color: var(--danger);
+  color: var(--danger);
 }
 
 .reset-btn {
@@ -370,6 +470,8 @@ h3 {
 
 @media (max-width: 500px) {
   body { padding: 10px; }
+  .inventory { max-height: 300px; }
+  .inv-stats { font-size: 0.68rem; }
   .panel { padding: 12px; }
   .stats-grid { font-size: 0.72rem; gap: 4px; }
   .stats-grid > div { padding: 4px 6px; }
